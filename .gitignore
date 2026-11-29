@@ -15,6 +15,8 @@ venv/
 !.env.example
 
 # Data - do not commit source or generated large datasets
+data/raw/**
+data/processed/**
 data/interim/**
 !data/raw/.gitkeep
 !data/interim/.gitkeep
@@ -24,6 +26,8 @@ data/interim/**
 *.csv.gz
 *.zip
 *.tar.gz
+*.tar
+/reproduction-artifacts/
 
 # Model artifacts
 *.keras

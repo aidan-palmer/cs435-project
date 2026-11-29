@@ -1,5 +1,6 @@
 # Aligned forecasting and allocation experiments
 
+This file preserves the original study/pilot workflow. The current context-input implementation and fresh-checkout stages are documented in [REPRODUCTION.md](REPRODUCTION.md); class HDFS/YARN submission is in [CLUSTER_RUN.md](CLUSTER_RUN.md). Original results remain a separate snapshot.
 ## 1. Common hourly preparation
 
 `hourly_alignment.py` is shared by forecasting preparation and the ResStock pilot. A 15-minute reading stamped 01:00 is an interval end: subtract 15 minutes before hourly grouping. Reject incomplete/duplicate quarter-hour bins and invalid energy or temperature. Preserve fixed EST source labels, add five hours for UTC, and restore the two wrapped Colorado-year-end hours. The forecast builder validates all 8,760 hours per building and exports UTC `timestamp`, demand, and temperature.

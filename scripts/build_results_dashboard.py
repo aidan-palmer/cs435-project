@@ -136,13 +136,15 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo',type=Path,default=Path(__file__).resolve().parents[1])
     parser.add_argument('--output',type=Path,default=Path('data/processed/dashboard-results'))
+    parser.add_argument('--study-root',type=Path)
     args=parser.parse_args()
-    if (args.repo/'outputs/final-study-v1/verification.json').is_file():
+    root=args.study_root or (args.repo/'outputs/reproduction-v2' if (args.repo/'outputs/reproduction-v2/verification.json').is_file() else args.repo/'outputs/final-study-v1')
+    if (root/'verification.json').is_file():
         if __package__:
             from .build_final_dashboard import build_final
         else:
             from build_final_dashboard import build_final
-        result=build_final(args.repo.resolve(),args.output)
+        result=build_final(args.repo.resolve(),args.output,study_root=root.resolve())
     else:result=build(args.repo.resolve(),args.output)
     print(f"Built dashboard results: {len(result['allocations'])} saved cases, matched models, and example hourly curves")
 

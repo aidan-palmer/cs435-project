@@ -1,5 +1,6 @@
 """Load the retained fitted models afresh and reproduce every held-out prediction."""
 import json
+import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -11,20 +12,25 @@ import tensorflow as tf
 if __package__:
     from .housing_features import join_housing
     from .train_lstm import evaluate_and_save
+    from .study_paths import metadata_path,runtime_path
 else:
     from housing_features import join_housing
     from train_lstm import evaluate_and_save
+    from study_paths import metadata_path,runtime_path
 
 
 def main():
-    repo=Path(__file__).resolve().parents[1];root=repo/'outputs/final-study-v1';checks=[]
+    repo=Path(__file__).resolve().parents[1]
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--study-root',type=Path,default=repo/'outputs/final-study-v1')
+    parser.add_argument('--metadata',type=Path,default=metadata_path(repo));args=parser.parse_args()
+    root=args.study_root.resolve();checks=[]
     spark=SparkSession.builder.appName('SolarOpt retained model replay').getOrCreate();spark.conf.set('spark.sql.session.timeZone','UTC')
     try:
         base=spark.read.parquet(str(root/'rf-temperature/features')).where("target_timestamp >= timestamp('2018-11-08') AND target_timestamp < timestamp('2019-01-01')")
         for name in ['rf-demand','rf-temperature','rf-housing']:
-            record=json.loads((repo/'results/performance'/f'final-{name}-v1.json').read_text())
+            record=json.loads(runtime_path(repo,root,name).read_text())
             features=base
-            if name=='rf-housing':features,_,_=join_housing(features,repo.parent/'DATA_for_project/CO_baseline_metadata_and_annual_results.csv')
+            if name=='rf-housing':features,_,_=join_housing(features,args.metadata)
             features=VectorAssembler(inputCols=record['configuration']['features'],outputCol='features').transform(features)
             model=RandomForestRegressionModel.load(str(root/name/'model'))
             replay=model.transform(features).select('building_id','target_timestamp',F.col('prediction').alias('replay'))
@@ -36,7 +42,9 @@ def main():
             print('Replayed '+name,flush=True)
     finally:spark.stop()
     sequence=repo/'data/processed/final-study-v1/sequences'
-    for name,temperature in [('lstm-demand',False),('lstm-temperature',True)]:
+    networks=[('lstm-demand',False),('lstm-temperature',True)]
+    if (root/'lstm-context/model.keras').is_file():networks.append(('lstm-context',True))
+    for name,temperature in networks:
         model=tf.keras.models.load_model(root/name/'model.keras',compile=False)
         stats=json.loads((root/name/'normalization.json').read_text())
         output=root/'replayed'/name

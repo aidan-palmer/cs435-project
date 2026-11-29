@@ -15,9 +15,11 @@ import pandas as pd
 if __package__:
     from .allocation_experiments import SCENARIOS, predictions, match_predictions, score, file_manifest
     from .allocate_solar import compare_allocations, dollars, money_cents, read_candidates, save_experiment, experiment_summary
+    from .study_paths import metadata_path
 else:
     from allocation_experiments import SCENARIOS, predictions, match_predictions, score, file_manifest
     from allocate_solar import compare_allocations, dollars, money_cents, read_candidates, save_experiment, experiment_summary
+    from study_paths import metadata_path
 
 KEYS=['building_id','target_timestamp']
 MODEL_FILES={'rf':'rf-demand','rf-temperature':'rf-temperature','rf-housing':'rf-housing',
@@ -44,7 +46,7 @@ def freeze_profile(validation,targets,decision,days=28):
     return future
 
 
-def write_cases(models,eligible,output,budgets,decision,mode,period):
+def write_cases(models,eligible,output,budgets,decision,mode,period,study_id='final-study-v1'):
     report=[]
     for model,frame in models.items():
         for scenario,cost,capacity,factor in SCENARIOS:
@@ -53,7 +55,7 @@ def write_cases(models,eligible,output,budgets,decision,mode,period):
             scored['installation_cost_usd']=cost;scored['eligible']=scored.building_id.isin(eligible)
             path=folder/'allocation-candidates.csv';scored.to_csv(path,index=False)
             candidates=read_candidates(path);digest=hashlib.sha256(path.read_bytes()).hexdigest()
-            assumptions=dict(forecast_run_id=f'final-study-v1:{model}:{mode}',pv_profile_id='shared-4kw-PVWatts-2018',
+            assumptions=dict(forecast_run_id=f'{study_id}:{model}:{mode}',pv_profile_id='shared-4kw-PVWatts-2018',
                 pv_capacity_kw=str(capacity),emissions_source=f'Constant regional scenario: {factor} kg CO2/kWh; zero export credit',
                 evaluation_start=period[0].date().isoformat(),evaluation_end=period[1].date().isoformat(),
                 evaluation_start_utc=period[0].isoformat(),evaluation_end_utc_exclusive=period[1].isoformat(),
@@ -88,9 +90,13 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo',type=Path,default=Path(__file__).resolve().parents[1])
     parser.add_argument('--output',type=Path,default=Path('outputs/final-study-v1/evaluation'))
-    args=parser.parse_args();repo=args.repo.resolve();root=repo/'outputs/final-study-v1'
+    parser.add_argument('--study-root',type=Path,default=Path('outputs/final-study-v1'))
+    parser.add_argument('--metadata',type=Path)
+    parser.add_argument('--context-model',type=Path,help='Optional separate fitted context-LSTM folder')
+    parser.add_argument('--config',type=Path,default=Path('configs/final-study-v1.json'))
+    args=parser.parse_args();repo=args.repo.resolve();root=args.study_root.resolve()
     if args.output.exists():parser.error('Choose a new evaluation output directory')
-    config=json.loads((repo/'configs/final-study-v1.json').read_text())
+    config=json.loads((repo/args.config).read_text())
     start,end=pd.Timestamp(config['test_start']),pd.Timestamp(config['test_end_exclusive'])
     data=pd.read_parquet(repo/'data/processed/resstock-pvwatts-2018',columns=['building_id','hour_start_utc','demand_kwh','solar_generation_kwh'])
     data=data.rename(columns={'hour_start_utc':'target_timestamp'})
@@ -99,7 +105,7 @@ def main():
     test=data[data.target_timestamp.ge(start)&data.target_timestamp.lt(end)].copy()
     history=data[data.target_timestamp.ge(start-pd.Timedelta(days=28))&data.target_timestamp.lt(start)].copy()
     if test.building_id.nunique()!=573 or not test.groupby('building_id').size().eq(1296).all():raise ValueError('Unexpected full test coverage')
-    metadata=repo.parent/'DATA_for_project/CO_baseline_metadata_and_annual_results.csv'
+    metadata=args.metadata or metadata_path(repo)
     meta=pd.read_csv(metadata,dtype=str);meta=meta[meta.upgrade.eq('0')&meta.bldg_id.isin(test.building_id)]
     if meta.bldg_id.duplicated().any() or set(meta.bldg_id)!=set(test.building_id):raise ValueError('Missing or duplicate baseline metadata')
     eligible=set(meta.loc[meta['in.geometry_building_type_acs'].eq('Single-Family Detached'),'bldg_id'])
@@ -117,10 +123,13 @@ def main():
             for horizon,part in frame.groupby('horizon'):
                 err=part.predicted_kwh-part.demand_kwh
                 breakdown.append(dict(model=model,segment=f'horizon-{horizon}',mae_kwh=float(err.abs().mean()),rmse_kwh=float(np.sqrt((err**2).mean())),targets=len(part)))
-    for model,folder in MODEL_FILES.items():
+    model_files={model:root/folder for model,folder in MODEL_FILES.items()}
+    context=args.context_model or root/'lstm-context'
+    if (context/'metrics.json').is_file():model_files['lstm-context']=context
+    for model,folder in model_files.items():
         lstm=model.startswith('lstm')
         for split,target in [('test',test),('validation',history)]:
-            path=root/folder/(('predictions.parquet' if split=='test' else 'validation_predictions.parquet') if lstm else ('predictions' if split=='test' else 'validation_predictions'))
+            path=folder/(('predictions.parquet' if split=='test' else 'validation_predictions.parquet') if lstm else ('predictions' if split=='test' else 'validation_predictions'))
             frame=predictions(pd.read_parquet(path),'UTC')
             frame=frame[frame.target_timestamp.ge(target.target_timestamp.min())&frame.target_timestamp.le(target.target_timestamp.max())]
             checked=match_predictions(frame,target)
@@ -141,14 +150,14 @@ def main():
     planning['historical-mean']=freeze_profile(actual_history,test,start)
     args.output.mkdir(parents=True)
     started=time.perf_counter();budgets=[money_cents(str(value),'budget') for value in config['allocation_budgets_usd']]
-    report=write_cases(planning,eligible,args.output,budgets,start,'prospective',(start,end))
-    report+=write_cases(daily,eligible,args.output,budgets,start,'retrospective',(start,end))
+    report=write_cases(planning,eligible,args.output,budgets,start,'prospective',(start,end),root.name)
+    report+=write_cases(daily,eligible,args.output,budgets,start,'retrospective',(start,end),root.name)
     pd.DataFrame(report).to_csv(args.output/'allocation_comparison.csv',index=False)
     pd.DataFrame(accuracy).to_csv(args.output/'forecast_accuracy.csv',index=False)
     pd.DataFrame(breakdown).to_csv(args.output/'forecast_breakdown.csv',index=False)
     (args.output/'source_manifest.json').write_text(json.dumps(sources,indent=2))
     (args.output/'protocol.json').write_text(json.dumps(dict(config,matched_test_targets=len(test),matched_history_targets=len(history),
-        allocation_cases=len(report),allocation_seconds=time.perf_counter()-started,
+        allocation_cases=len(report),models=list(daily),study_root=str(root),metadata=str(metadata),allocation_seconds=time.perf_counter()-started,
         verification='Exact common building/hour keys and source demand checked for every trained model and split; complete pre-decision history verified'),indent=2))
     print(pd.DataFrame(accuracy).to_string(index=False));print(f'Saved {len(report)} cases to {args.output}')
 

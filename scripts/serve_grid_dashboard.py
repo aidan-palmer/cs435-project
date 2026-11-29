@@ -326,8 +326,9 @@ def main():
     args = parser.parse_args()
 
     metadata_path = args.metadata
-    if metadata_path is None and DEFAULT_METADATA.is_file():
-        metadata_path = DEFAULT_METADATA
+    if metadata_path is None:
+        for candidate in [Path(__file__).resolve().parents[1]/'data/raw/resstock/metadata.csv',DEFAULT_METADATA]:
+            if candidate.is_file():metadata_path=candidate;break
 
     page = Path(__file__).with_name("grid_dashboard.html").read_bytes()
     spark = SparkSession.builder.appName("SolarOpt grid dashboard").getOrCreate()
@@ -337,7 +338,9 @@ def main():
             grid = GridData(spark.read.parquet(args.hourly), metadata_path)
         except (OSError, ValueError) as error:
             parser.error(str(error))
-        with HTTPServer(("127.0.0.1", args.port), dashboard_handler(grid, page, AllocationResults(args.allocation_results), StudyResults(args.study_results))) as server:
+        study=StudyResults(args.study_results)
+        allocations=AllocationResults(args.allocation_results) if args.allocation_results is not None else study.default_allocation() or AllocationResults()
+        with HTTPServer(("127.0.0.1", args.port), dashboard_handler(grid, page, allocations, study)) as server:
             print(f"Grid dashboard ready at http://127.0.0.1:{server.server_port}", flush=True)
             try:
                 server.serve_forever()

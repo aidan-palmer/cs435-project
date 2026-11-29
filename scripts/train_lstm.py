@@ -7,8 +7,10 @@ import time
 
 if __package__:
     from .runtime_evidence import save_runtime
+    from .lstm_context import fit_context,attach_context,stack_inputs
 else:
     from runtime_evidence import save_runtime
+    from lstm_context import fit_context,attach_context,stack_inputs
 
 import numpy as np
 import pyarrow as pa
@@ -124,7 +126,9 @@ def encode_record(row, stats, use_temperature):
         targets - stats["demand_mean"]
     ) / stats["demand_std"]
 
-    return x.astype(np.float32), y.astype(np.float32)
+    x=x.astype(np.float32)
+    if 'context' in stats:x=attach_context(x,row,stats['context'])
+    return x, y.astype(np.float32)
 
 
 def count_sequences(directory):
@@ -147,18 +151,20 @@ def make_dataset(
     n_features = 2 if use_temperature else 1
 
     def generator():
-        for row in read_records(directory):
+        for row in read_records(directory,include_metadata='context' in stats):
             yield encode_record(
                 row, stats, use_temperature
             )
 
+    input_signature=tf.TensorSpec(shape=(INPUT_HOURS,n_features),dtype=tf.float32)
+    if 'context' in stats:
+        input_signature=dict(history=input_signature,
+            housing=tf.TensorSpec(shape=(len(stats['context']['static_features']),),dtype=tf.float32),
+            target_calendar=tf.TensorSpec(shape=(OUTPUT_HOURS,6),dtype=tf.float32))
     dataset = tf.data.Dataset.from_generator(
         generator,
         output_signature=(
-            tf.TensorSpec(
-                shape=(INPUT_HOURS, n_features),
-                dtype=tf.float32
-            ),
+            input_signature,
             tf.TensorSpec(
                 shape=(OUTPUT_HOURS,),
                 dtype=tf.float32
@@ -182,7 +188,19 @@ def make_dataset(
 
 
 
-def build_model(n_features, learning_rate):
+def build_model(n_features, learning_rate, housing_features=0):
+    if housing_features:
+        history=tf.keras.Input(shape=(INPUT_HOURS,n_features),name='history')
+        housing=tf.keras.Input(shape=(housing_features,),name='housing')
+        calendar=tf.keras.Input(shape=(OUTPUT_HOURS,6),name='target_calendar')
+        state=tf.keras.layers.LSTM(64)(history)
+        state=tf.keras.layers.Dropout(.2)(state)
+        joined=tf.keras.layers.Concatenate()([state,housing,tf.keras.layers.Flatten()(calendar)])
+        joined=tf.keras.layers.Dense(64,activation='relu')(joined)
+        prediction=tf.keras.layers.Dense(OUTPUT_HOURS)(joined)
+        model=tf.keras.Model(inputs=dict(history=history,housing=housing,target_calendar=calendar),outputs=prediction)
+        model.compile(optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),loss='mse',metrics=['mae'])
+        return model
     model = tf.keras.Sequential([
         tf.keras.Input(
             shape=(INPUT_HOURS, n_features)
@@ -258,7 +276,7 @@ def evaluate_and_save(
             for r in records
         ]
 
-        X = np.stack(encoded, axis=0)
+        X = stack_inputs(encoded)
 
         # Model outputs normalized electricity demand.
         model_started=time.perf_counter()
@@ -320,7 +338,7 @@ def evaluate_and_save(
                     "actual_kwh": float(actual[h]),
                     "predicted_kwh": float(forecast[h]),
                     "model": (
-                        "lstm_temperature"
+                        "lstm_context" if 'context' in stats else "lstm_temperature"
                         if use_temperature else "lstm"
                     )
                 })
@@ -350,7 +368,7 @@ def evaluate_and_save(
 
     results = {
         "model": (
-            "lstm_temperature" if use_temperature else "lstm"
+            "lstm_context" if 'context' in stats else "lstm_temperature" if use_temperature else "lstm"
         ),
         "mae": abs_sum / count,
         "rmse": np.sqrt(sq_sum / count),
@@ -395,9 +413,12 @@ def main():
     )
 
     parser.add_argument('--runtime-output', help='New local runtime/configuration JSON')
+    parser.add_argument('--context-metadata',type=Path,help='Add training-normalized floor area, heating fuel and known target calendar to the temperature LSTM')
     args = parser.parse_args()
     if min(args.epochs,args.batch_size,args.patience)<1 or args.learning_rate<=0:
         parser.error('Epochs, batch size, patience, and learning rate must be positive')
+    if args.context_metadata and not args.use_temperature:
+        parser.error('--context-metadata requires --use-temperature')
     processing_start=time.perf_counter()
     phases={}
 
@@ -413,6 +434,9 @@ def main():
 
     # Normalize using training observations only.
     stats = calculate_stats(train_dir)
+    if args.context_metadata:
+        training_ids=set(row['building_id'] for row in read_records(train_dir,include_metadata=True))
+        stats['context']=fit_context(args.context_metadata,training_ids)
 
     with open(output_dir / "normalization.json", "w") as f:
         json.dump(stats, f, indent=2)
@@ -466,7 +490,8 @@ def main():
 
     model = build_model(
         n_features,
-        args.learning_rate
+        args.learning_rate,
+        len(stats['context']['static_features']) if 'context' in stats else 0
     )
 
     model.summary()
@@ -525,6 +550,7 @@ def main():
     phases['validation_prediction_export_seconds']=time.perf_counter()-validation_started
     save_runtime(args.runtime_output or output_dir/'runtime.json',phases,
         dict(input=args.input,output=args.output,use_temperature=args.use_temperature,
+             context_inputs=stats.get('context'),
              epochs_requested=args.epochs,epochs_completed=len(history.history['loss']),
              batch_size=args.batch_size,learning_rate=args.learning_rate,patience=args.patience,
              seed=42,timestamp_clock='UTC',train_sequences=n_train,validation_sequences=n_val,

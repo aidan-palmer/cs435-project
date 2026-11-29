@@ -2,20 +2,25 @@
 import json
 from pathlib import Path
 import pandas as pd
+if __package__:
+    from .study_paths import runtime_path
+else:
+    from study_paths import runtime_path
 
 LABELS={'rf':'RF demand only','rf-temperature':'RF with temperature','rf-housing':'RF with temperature + housing',
         'lstm':'LSTM demand only','lstm-temperature':'LSTM with temperature','previous-day':'Previous day',
-        'previous-week':'Previous week','historical-mean':'Frozen historical demand mean'}
+        'previous-week':'Previous week','historical-mean':'Frozen historical demand mean',
+        'lstm-context':'LSTM temperature + housing + calendar'}
 
 
-def extend_final(repo,result,series,registry,paths,output):
-    root=repo/'outputs/final-study-v1';evaluation=root/'evaluation'
+def extend_final(repo,result,series,registry,paths,output,study_root=None):
+    root=Path(study_root) if study_root else repo/'outputs/final-study-v1';evaluation=root/'evaluation'
     if not (root/'verification.json').is_file():return
     accuracy=pd.read_csv(evaluation/'forecast_accuracy.csv')
     records=accuracy.assign(model_label=accuracy.model.map(LABELS)).to_dict('records')
     result['evidence'].insert(0,dict(id='full',name='Full aligned cohort',scope='573 simulated homes; 742,608 matched test targets per model',
         period='8 November 2018 00:00 UTC to 1 January 2019 00:00 UTC (end exclusive)',
-        note='Full-cohort daily forecasts. Housing variant adds static floor area and heating fuel to temperature RF. One-time installation portfolios below use pre-decision profiles instead of later daily forecasts.',rows=records))
+        note=('Full-cohort daily forecasts. Housing is tested in RF and in the context LSTM, which also receives known target calendar. ' if (root/'lstm-context/metrics.json').is_file() else 'Full-cohort daily forecasts. Housing variant adds static floor area and heating fuel to temperature RF. ')+ 'One-time installation portfolios below use pre-decision profiles instead of later daily forecasts.',rows=records))
     cases=pd.read_csv(evaluation/'allocation_comparison.csv')
     for row in cases.to_dict('records'):
         mode,model,scenario=row['mode'],row['model'],row['scenario'];budget=f"{row['budget_usd']:.2f}"
@@ -34,9 +39,11 @@ def extend_final(repo,result,series,registry,paths,output):
         dict(id='pilot',label='Earlier ten-home pilot',scope='10 detached profiles · 8 November–31 December 2018 UTC · retrospective daily-forecast ranking.',note='Earlier integration pilot; separate cohort and runs.'),
         dict(id='historical',label='Earlier Q4 historical baseline',scope='382 eligible profiles · October–December 2018 · frozen historical demand mean.',note='Earlier Q4 sensitivity experiment; period differs from the full matched study.')]
     result['cohorts']=[item for item in result['cohorts'] if any(row['cohort']==item['id'] for row in result['allocations'])]
-    for label,folder in [('RF demand only','rf-demand'),('RF with temperature','rf-temperature'),('RF with housing','rf-housing'),
-                         ('LSTM demand only','lstm-demand'),('LSTM with temperature','lstm-temperature')]:
-        path=repo/'results/performance'/f'final-{folder}-v1.json';record=json.loads(path.read_text());phases=record['phases_seconds'];paths.append(path)
+    model_folders=[('rf','rf-demand'),('rf-temperature','rf-temperature'),('rf-housing','rf-housing'),('lstm','lstm-demand'),('lstm-temperature','lstm-temperature')]
+    if (root/'lstm-context/metrics.json').is_file():model_folders.append(('lstm-context','lstm-context'))
+    for model,folder in model_folders:
+        label=LABELS[model]
+        path=runtime_path(repo,root,folder);record=json.loads(path.read_text());phases=record['phases_seconds'];paths.append(path)
         result['runtime'].append(dict(model=label+' · full cohort',buildings=573,processing_seconds=phases.get('processing_seconds'),
             training_seconds=phases.get('selected_model_training_seconds',phases.get('training_seconds')),
             prediction_seconds=phases.get('prediction_and_test_metrics_seconds',phases.get('prediction_metrics_and_export_seconds')),
@@ -49,7 +56,7 @@ def extend_final(repo,result,series,registry,paths,output):
     data.building_id=data.building_id.astype(str);data=data[data.building_id.isin(sample_ids)].copy();data.hour_start_utc=pd.to_datetime(data.hour_start_utc,utc=True)
     target=data[data.hour_start_utc.ge(pd.Timestamp('2018-11-08T00:00Z'))&data.hour_start_utc.lt(pd.Timestamp('2019-01-01T00:00Z'))].copy()
     target=target.sort_values(['building_id','hour_start_utc']).reset_index(drop=True)
-    for model,folder in [('rf','rf-demand'),('rf-temperature','rf-temperature'),('rf-housing','rf-housing'),('lstm','lstm-demand'),('lstm-temperature','lstm-temperature')]:
+    for model,folder in model_folders:
         path=root/folder/('predictions.parquet' if model.startswith('lstm') else 'predictions')
         pred=pd.read_parquet(path);pred.building_id=pred.building_id.astype(str);pred.target_timestamp=pd.to_datetime(pred.target_timestamp,utc=True)
         pred=pred[pred.building_id.isin(sample_ids)].sort_values(['building_id','target_timestamp'])
@@ -65,9 +72,9 @@ def extend_final(repo,result,series,registry,paths,output):
             models={model:frame[model].tolist() for model in LABELS if model in frame})
     result['forecast_browser']['models']=[dict(id=k,label=v) for k,v in LABELS.items() if k in target]
     result['forecast_browser']['scope']='Ten example households from full-cohort test forecasts · 4 kW solar · UTC hour starts'
-    result['remaining']=[dict(priority=1,title='Final study completed',detail='Full matched model evaluation, housing-feature comparison, one-time installation protocol, 720 allocation cases, and repeated local scaling are documented.'),
+    result['remaining']=[dict(priority=1,title='Measured study evidence',detail=f'Full matched forecasting, housing-feature comparison, one-time planning, {len(cases)} allocation cases, and repeated local scaling are documented.'),
         dict(priority=2,title='Interpret the limits',detail='Simulated Larimer profiles are not actual property recommendations. Weekly planning profiles, fixed-shape PV scaling, constant emissions, and local CPU execution remain explicit assumptions.'),
-        dict(priority=3,title='Optional future extensions',detail='Cluster benchmarking, repeated model seeds, physical PV capacity reruns, hourly emissions, and additional housing context in LSTM are extensions beyond the completed study.')]
+        dict(priority=3,title='Cluster run still requires execution',detail='A YARN submission bundle is available. Retain the actual application ID, worker hosts, resources and timings after running on the class cluster; local measurements do not establish cluster execution.')]
     accuracy.to_csv(output/'forecast_accuracy.csv',index=False)
     summary.to_csv(output/'scaling.csv',index=False)
     result['full_study']=json.loads((evaluation/'protocol.json').read_text())
