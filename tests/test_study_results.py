@@ -42,12 +42,21 @@ class StudyResultsTest(unittest.TestCase):
         study=StudyResults()
         if not study.view().get('available'):self.skipTest('Generated study bundle is absent')
         entries=study.view()['allocations']
-        self.assertEqual(len(entries),720 if study.view().get('full_study') else 56)
+        self.assertEqual(len(entries),study.view()['full_study']['allocation_cases'] if study.view().get('full_study') else 56)
         for entry in entries:
             with self.subTest(experiment=entry['id']):
                 result=study.allocation(entry['id']).view()
                 self.assertTrue(result['available'])
                 self.assertEqual(int(result['summary']['eligible_count']),10 if entry['cohort']=='pilot' else 382)
+
+    def test_default_allocation_uses_saved_prospective_original_budget(self):
+        study=StudyResults()
+        if not study.view().get('full_study'):self.skipTest('Full study snapshot absent')
+        selected=study.default_allocation()
+        self.assertIsNotNone(selected)
+        result=selected.view()
+        self.assertTrue(result['available'])
+        self.assertEqual(str(result['summary']['budget_usd']),'15000.00')
 
 
 if __name__=='__main__':unittest.main()

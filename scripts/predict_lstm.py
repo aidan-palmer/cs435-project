@@ -26,13 +26,15 @@ def main():
     if args.output.exists():parser.error('Choose a new output directory')
     started=time.perf_counter()
     model=tf.keras.models.load_model(args.model/'model.keras',compile=False)
-    if model.input_shape[1]!=168 or model.input_shape[2] not in (1,2) or model.output_shape[-1]!=24:
-        raise ValueError('Expected a 168-hour, one/two-channel, 24-target model')
     stats=json.loads((args.model/'normalization.json').read_text())
+    context='context' in stats
+    if not context and (model.input_shape[1]!=168 or model.input_shape[2] not in (1,2) or model.output_shape[-1]!=24):
+        raise ValueError('Expected a 168-hour, one/two-channel, 24-target model')
+    if context and model.output_shape[-1]!=24:raise ValueError('Expected 24 context-model targets')
     loaded=time.perf_counter()-started
     args.output.mkdir(parents=True)
     started=time.perf_counter()
-    metrics=evaluate_and_save(model,args.sequences/'split=test',stats,model.input_shape[2]==2,args.output,args.batch_size)
+    metrics=evaluate_and_save(model,args.sequences/'split=test',stats,True if context else model.input_shape[2]==2,args.output,args.batch_size)
     elapsed=time.perf_counter()-started
     (args.output/'metrics.json').write_text(json.dumps(metrics,indent=2))
     save_runtime(args.output/'runtime.json',dict(model_loading_seconds=loaded,prediction_metrics_and_export_seconds=elapsed),

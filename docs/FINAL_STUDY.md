@@ -1,5 +1,6 @@
 # Final study protocol and reproduction
 
+This file preserves the original study/pilot workflow. The current context-input implementation and fresh-checkout stages are documented in [REPRODUCTION.md](REPRODUCTION.md); class HDFS/YARN submission is in [CLUSTER_RUN.md](CLUSTER_RUN.md). Original results remain a separate snapshot.
 ## Question and scope
 
 The final study asks whether residential demand forecasts improve simulated solar placement under fixed budgets. Forecasting uses all 573 aligned simulated Larimer County baseline profiles; 382 detached profiles are eligible for installations. Profiles are unweighted simulations, not identifiable Fort Collins properties. The full held-out window is 8 November 2018 00:00 UTC to 1 January 2019 00:00 UTC, end exclusive.
@@ -42,7 +43,7 @@ Eight prospective ranking methods and seven retrospective methods yield 720 mode
 
 Nested seeded cohorts contain 50, 150, 300, and 573 buildings. Three repeats at each size are run in seeded shuffled order following a ten-building warm-up. Training is fixed to July 2018, validation to 1–7 August, and test to 8–14 August. Historical inputs start 24 June to provide complete windows.
 
-RF is fixed at 50 trees/depth 8; temperature LSTM runs one epoch at batch size 128. This smaller fixed computational protocol is separate from final accuracy tuning. Preparation includes materialized feature/sequence generation and vector/tensor readiness; prediction materializes outputs on prepared inputs. The same warm Spark JVM and OS cache are reused. Medians, IQRs, minima, and maxima describe local measurements. Spark local[2] and TensorFlow CPU thread limits are recorded. This does not establish multi-machine speedup; cluster benchmarking is an explicitly unimplemented extension.
+RF is fixed at 50 trees/depth 8; temperature LSTM runs one epoch at batch size 128. This smaller fixed computational protocol is separate from final accuracy tuning. Preparation includes materialized feature/sequence generation and vector/tensor readiness; prediction materializes outputs on prepared inputs. The same warm Spark JVM and OS cache are reused. Medians, IQRs, minima, and maxima describe local measurements. Spark local[2] and TensorFlow CPU thread limits are recorded. This does not establish multi-machine speedup; the proposal cluster requirement is not fulfilled by these local measurements.
 
 ## Environment and commands
 

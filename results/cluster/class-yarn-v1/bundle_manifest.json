@@ -1,0 +1,177 @@
+[
+  {
+    "path": "class-cluster/driver-stderr.html",
+    "bytes": 6472,
+    "sha256": "07de53d6826548fa573158a85795a1475da2185708d8748db1e3404a686c18d7"
+  },
+  {
+    "path": "class-cluster/driver-stdout.html",
+    "bytes": 6225,
+    "sha256": "3b836b75e378701d104ea4615598ce59e20c3d4ba148361c428f2af342b90786"
+  },
+  {
+    "path": "class-cluster/hdfs-run-path.txt",
+    "bytes": 42,
+    "sha256": "c948106c189a22dde2d24284736ddfdaa978e2b222f9aeb219d817f4ec806998"
+  },
+  {
+    "path": "class-cluster/hourly-attempts.json",
+    "bytes": 1013,
+    "sha256": "0f4ce2293c1e03faa3d95e83da45c434dd8968062fd28a641b54f8a9e2b8735b"
+  },
+  {
+    "path": "class-cluster/hourly-failed-yarn.log",
+    "bytes": 631,
+    "sha256": "b27cc7510d33f31ab67000cea02daea097e123cd06a9bee3f6791348638080c0"
+  },
+  {
+    "path": "class-cluster/hourly-python313-submission.log",
+    "bytes": 5313,
+    "sha256": "e0f8edcf8a3e08eda5a6775630bf5d311be5efae06382ca027913a6f2d5ba7f4"
+  },
+  {
+    "path": "class-cluster/hourly-submission.log",
+    "bytes": 20492,
+    "sha256": "d28aabe50a52ce51fcf197a615cd9c16d8990875f13c23432a5da41edf9208a5"
+  },
+  {
+    "path": "class-cluster/hourly-success-runtime.json",
+    "bytes": 1057,
+    "sha256": "460b360ce64931accd5685e3567e6db393d97cc62769a0e2ff9b042dcabf0cfc"
+  },
+  {
+    "path": "class-cluster/hourly-success-status.txt",
+    "bytes": 1095,
+    "sha256": "c5e91457aea4d58c9d830a9b7640c5851f462c5412fd9c135aec4a6384209850"
+  },
+  {
+    "path": "class-cluster/rf-benchmark-submission.log",
+    "bytes": 4767,
+    "sha256": "0f10ba281cee8ad2c20ef62d39ef2fd1c25f58e97700cc16378188fa670397ec"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/evidence.json",
+    "bytes": 29912,
+    "sha256": "271d22ab1167ee9034757deacaa26702e5fe65bb2a356322e0eba421befa0127"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r1-n150.json",
+    "bytes": 1957,
+    "sha256": "6e29cc9a363eb0d78853591dacbf1c744aafa5bf37f5e8ab4350e5a27cf3eb01"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r1-n300.json",
+    "bytes": 1961,
+    "sha256": "a5edb9c81918ad9025ed139364e8324db6712b8ae324e41d349f8230037041f3"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r1-n50.json",
+    "bytes": 1939,
+    "sha256": "2b39043972cb553f308439392fd126de986f5f501e5b43799f003f02f3686605"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r1-n573.json",
+    "bytes": 1955,
+    "sha256": "9cf32aa53fabad9ad46d95789e0e39d0ce1b744ad25f44baac68c4678fe212fd"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r2-n150.json",
+    "bytes": 1959,
+    "sha256": "395325aacc9204a163703f1203dbdc84d1bd6aac9026f0c1a9b400644a609077"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r2-n300.json",
+    "bytes": 1957,
+    "sha256": "adbe3391802ff7be2861ad018033448522b908c1d99c27580340faf04c93f76e"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r2-n50.json",
+    "bytes": 1941,
+    "sha256": "0988f6bb1c68ee81dfcbd14a478103e77fea6b32dd582db563736da0236be4c6"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r2-n573.json",
+    "bytes": 1959,
+    "sha256": "d2a7b5cb29e4387dd40abfb4ebfd6d614af52512f60ae48e14fcb7a4d38611b3"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r3-n150.json",
+    "bytes": 1960,
+    "sha256": "849f959aa0797ec4d050c5c1655535234b3cb421835814c0d9fc7a5ce820f88b"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r3-n300.json",
+    "bytes": 1959,
+    "sha256": "f450bf66460f68fcd71d0cde4412d372142bb678609db386ade72582d82ece8a"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r3-n50.json",
+    "bytes": 1933,
+    "sha256": "f486779239eaa41d1e268bd489d42a0bd27e681642e7aa0c2b1ab2d3c19c5c6e"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/measurements/r3-n573.json",
+    "bytes": 1958,
+    "sha256": "07a9107e93a097ad150b6703ed81569ffca2d9554209d34511fda58189aff299"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/rf-573-model/data/_SUCCESS",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/rf-573-model/data/part-00000-1004da4a-4df8-411b-b985-1b35c966201f-c000.snappy.parquet",
+    "bytes": 1241112,
+    "sha256": "839e94bc6434024b5f9d3bfc9a2be3477d2006ada6c8286f1cc034d2f9482e8f"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/rf-573-model/metadata/_SUCCESS",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/rf-573-model/metadata/part-00000-5ae39b78-0c05-42db-87ba-18b783791630-c000.txt",
+    "bytes": 671,
+    "sha256": "ae1f87922615754536784ac55415fa55339a4085de61d9d3a13fd4a212ddd592"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/rf-573-model/treesMetadata/_SUCCESS",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "class-cluster/rf-scaling-python313/rf-573-model/treesMetadata/part-00000-0d47f5e6-86b3-4916-aec7-74cd72c6b9ed-c000.snappy.parquet",
+    "bytes": 4695,
+    "sha256": "1ee4f883d586c05dc25760d21b9ef28e8c076a1c1c17c889458d9a36dcad1b32"
+  },
+  {
+    "path": "class-cluster/rf-success-status.txt",
+    "bytes": 1090,
+    "sha256": "361d81ea3f416e25de787ac9eac056a05c2743464dc34b47f8573923c147d97d"
+  },
+  {
+    "path": "class-cluster/source_manifest.json",
+    "bytes": 5884,
+    "sha256": "e39056c4850d971614825f45d62f002f1a4aa8cba218b6a9817b1c27544f7761"
+  },
+  {
+    "path": "class-cluster/spark-version.txt",
+    "bytes": 473,
+    "sha256": "aa7f904747ee560ca224ec5cbabf7188de15e6cd784e9c4ccbdfbbbbdacba114"
+  },
+  {
+    "path": "class-cluster/yarn-nodes.txt",
+    "bytes": 670,
+    "sha256": "69de2adf7e8a27119b5d24aa721dc2cb64439dfa5456d5e40a00069a5f89aa21"
+  },
+  {
+    "path": "yarn-source/solaropt-code.zip",
+    "bytes": 188748,
+    "sha256": "89ead2273795cc493fd87f009c20a4a4f803d61906e1a0957ad7356b893ce551"
+  },
+  {
+    "path": "yarn-source/source_manifest.json",
+    "bytes": 5884,
+    "sha256": "e39056c4850d971614825f45d62f002f1a4aa8cba218b6a9817b1c27544f7761"
+  }
+]

@@ -1,5 +1,6 @@
 # LSTM forecasting workflow
 
+This file preserves the original study/pilot workflow. The current context-input implementation and fresh-checkout stages are documented in [REPRODUCTION.md](REPRODUCTION.md); class HDFS/YARN submission is in [CLUSTER_RUN.md](CLUSTER_RUN.md). Original results remain a separate snapshot.
 ## Implemented pipeline
 
 `prepare_lstm_data.py` constructs per-building daily examples: 168 historical demand values, 168 historical temperature values, and 24 future hourly demand targets. Issues occur at hour 23 in the Spark session clock. Output is Parquet partitioned into `split=train`, `split=validation`, and `split=test`.

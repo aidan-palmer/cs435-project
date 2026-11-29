@@ -1,0 +1,1361 @@
+{
+  "recorded_at_utc": "2026-11-29T01:49:00.100380+00:00",
+  "application_id": "application_1790359980575_0003",
+  "spark_version": "4.1.1",
+  "master": "yarn",
+  "source_revision": "da3e48c4ff710361fd4b6207bec67dfef8f7a218",
+  "driver_host": "phoenix",
+  "input": "/user/C837526670/solaropt-20261128-183656/aligned-hourly-python313",
+  "settings": {
+    "seed": 42,
+    "rf_trees": 50,
+    "rf_depth": 8,
+    "repeats": 3,
+    "sizes": [
+      50,
+      150,
+      300,
+      573
+    ]
+  },
+  "resource_configuration": {
+    "spark.executor.instances": "2",
+    "spark.executor.cores": "2",
+    "spark.executor.memory": "2g",
+    "spark.executor.memoryOverhead": "unset",
+    "spark.driver.memory": "2g",
+    "spark.driver.cores": "unset",
+    "spark.dynamicAllocation.enabled": "false",
+    "spark.submit.deployMode": "cluster",
+    "spark.yarn.queue": "default"
+  },
+  "default_parallelism": 4,
+  "scope": "Actual YARN scheduler and worker observations; physical machine topology must be documented separately. No TensorFlow distributed-training claim.",
+  "measurements": [
+    {
+      "model": "rf",
+      "repeat": 2,
+      "buildings": 573,
+      "training_targets": 426312,
+      "test_targets": 96264,
+      "processing_seconds": 4.8108491487801075,
+      "training_seconds": 8.859817003831267,
+      "prediction_seconds": 0.36991722509264946,
+      "prediction_checksum": 106631.13956491352,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 0,
+          "rows": 5376
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 1,
+          "rows": 6360
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 2,
+          "rows": 6024
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 3,
+          "rows": 6336
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 4,
+          "rows": 5376
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 5,
+          "rows": 5760
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 6,
+          "rows": 5856
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 7,
+          "rows": 5736
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 8,
+          "rows": 6552
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 9,
+          "rows": 6000
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 10,
+          "rows": 7008
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 11,
+          "rows": 6624
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 12,
+          "rows": 5616
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 13,
+          "rows": 5976
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 14,
+          "rows": 6048
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 15,
+          "rows": 5616
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 2,
+      "buildings": 150,
+      "training_targets": 111600,
+      "test_targets": 25200,
+      "processing_seconds": 1.9934458658099174,
+      "training_seconds": 3.729940189048648,
+      "prediction_seconds": 0.25316034629940987,
+      "prediction_checksum": 27650.6635905813,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 0,
+          "rows": 1320
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 1,
+          "rows": 1896
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 2,
+          "rows": 1512
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 3,
+          "rows": 1824
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 4,
+          "rows": 1800
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 5,
+          "rows": 1536
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 6,
+          "rows": 1392
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 7,
+          "rows": 1488
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 8,
+          "rows": 1752
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 9,
+          "rows": 1440
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 10,
+          "rows": 1944
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 11,
+          "rows": 1800
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 12,
+          "rows": 1416
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 13,
+          "rows": 1392
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 14,
+          "rows": 1368
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 15,
+          "rows": 1320
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 1,
+      "buildings": 300,
+      "training_targets": 223200,
+      "test_targets": 50400,
+      "processing_seconds": 2.6191023141145706,
+      "training_seconds": 5.230764938518405,
+      "prediction_seconds": 0.27987954393029213,
+      "prediction_checksum": 54692.631473011555,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 0,
+          "rows": 2832
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 1,
+          "rows": 3696
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 2,
+          "rows": 3096
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 3,
+          "rows": 3576
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 4,
+          "rows": 3144
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 5,
+          "rows": 3144
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 6,
+          "rows": 2856
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 7,
+          "rows": 2904
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 8,
+          "rows": 3240
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 9,
+          "rows": 2760
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 10,
+          "rows": 3792
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 11,
+          "rows": 3696
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 12,
+          "rows": 3096
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 13,
+          "rows": 3120
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 14,
+          "rows": 2760
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 15,
+          "rows": 2688
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 3,
+      "buildings": 50,
+      "training_targets": 37200,
+      "test_targets": 8400,
+      "processing_seconds": 1.124724518507719,
+      "training_seconds": 2.61585939116776,
+      "prediction_seconds": 0.23125083185732365,
+      "prediction_checksum": 8827.313470883619,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 0,
+          "rows": 336
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 1,
+          "rows": 0
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 2,
+          "rows": 504
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 3,
+          "rows": 1008
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 4,
+          "rows": 672
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 5,
+          "rows": 504
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 6,
+          "rows": 336
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 7,
+          "rows": 672
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 8,
+          "rows": 504
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 9,
+          "rows": 672
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 10,
+          "rows": 840
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 11,
+          "rows": 0
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 12,
+          "rows": 840
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 13,
+          "rows": 168
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 14,
+          "rows": 168
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 15,
+          "rows": 1176
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 3,
+      "buildings": 150,
+      "training_targets": 111600,
+      "test_targets": 25200,
+      "processing_seconds": 1.6082004327327013,
+      "training_seconds": 3.779751516878605,
+      "prediction_seconds": 0.2594767138361931,
+      "prediction_checksum": 27654.216466212853,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 0,
+          "rows": 1320
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 1,
+          "rows": 1896
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 2,
+          "rows": 1512
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 3,
+          "rows": 1824
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 4,
+          "rows": 1800
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 5,
+          "rows": 1536
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 6,
+          "rows": 1392
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 7,
+          "rows": 1488
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 8,
+          "rows": 1752
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 9,
+          "rows": 1440
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 10,
+          "rows": 1944
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 11,
+          "rows": 1800
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 12,
+          "rows": 1416
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 13,
+          "rows": 1392
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 14,
+          "rows": 1368
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 15,
+          "rows": 1320
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 2,
+      "buildings": 300,
+      "training_targets": 223200,
+      "test_targets": 50400,
+      "processing_seconds": 2.538002386689186,
+      "training_seconds": 5.817241057753563,
+      "prediction_seconds": 0.2876054272055626,
+      "prediction_checksum": 54726.132995483094,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 0,
+          "rows": 2832
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 1,
+          "rows": 3696
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 2,
+          "rows": 3096
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 3,
+          "rows": 3576
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 4,
+          "rows": 3144
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 5,
+          "rows": 3144
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 6,
+          "rows": 2856
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 7,
+          "rows": 2904
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 8,
+          "rows": 3240
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 9,
+          "rows": 2760
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 10,
+          "rows": 3792
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 11,
+          "rows": 3696
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 12,
+          "rows": 3096
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 13,
+          "rows": 3120
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 14,
+          "rows": 2760
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 15,
+          "rows": 2688
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 3,
+      "buildings": 573,
+      "training_targets": 426312,
+      "test_targets": 96264,
+      "processing_seconds": 3.74007660523057,
+      "training_seconds": 7.543240005150437,
+      "prediction_seconds": 0.3234660383313894,
+      "prediction_checksum": 106652.91424463516,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 0,
+          "rows": 5376
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 1,
+          "rows": 6360
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 2,
+          "rows": 6024
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 3,
+          "rows": 6336
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 4,
+          "rows": 5376
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 5,
+          "rows": 5760
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 6,
+          "rows": 5856
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 7,
+          "rows": 5736
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 8,
+          "rows": 6552
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 9,
+          "rows": 6000
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 10,
+          "rows": 7008
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 11,
+          "rows": 6624
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 12,
+          "rows": 5616
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 13,
+          "rows": 5976
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 14,
+          "rows": 6048
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 15,
+          "rows": 5616
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 1,
+      "buildings": 573,
+      "training_targets": 426312,
+      "test_targets": 96264,
+      "processing_seconds": 3.727692713961005,
+      "training_seconds": 8.63159467279911,
+      "prediction_seconds": 0.322325024753809,
+      "prediction_checksum": 106831.53071099715,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 0,
+          "rows": 5376
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 1,
+          "rows": 6360
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 2,
+          "rows": 6024
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 3,
+          "rows": 6336
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 4,
+          "rows": 5376
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 5,
+          "rows": 5760
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 6,
+          "rows": 5856
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 7,
+          "rows": 5736
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 8,
+          "rows": 6552
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 9,
+          "rows": 6000
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 10,
+          "rows": 7008
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 11,
+          "rows": 6624
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 12,
+          "rows": 5616
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 13,
+          "rows": 5976
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 14,
+          "rows": 6048
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 15,
+          "rows": 5616
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 2,
+      "buildings": 50,
+      "training_targets": 37200,
+      "test_targets": 8400,
+      "processing_seconds": 1.2085782811045647,
+      "training_seconds": 2.392711330205202,
+      "prediction_seconds": 0.23318756371736526,
+      "prediction_checksum": 8873.884604163548,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 0,
+          "rows": 480
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 1,
+          "rows": 576
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 2,
+          "rows": 480
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 3,
+          "rows": 696
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 4,
+          "rows": 648
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 5,
+          "rows": 528
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 6,
+          "rows": 336
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 7,
+          "rows": 672
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 8,
+          "rows": 600
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 9,
+          "rows": 312
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 10,
+          "rows": 576
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 11,
+          "rows": 600
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 12,
+          "rows": 456
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 13,
+          "rows": 576
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 14,
+          "rows": 384
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 15,
+          "rows": 480
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 1,
+      "buildings": 50,
+      "training_targets": 37200,
+      "test_targets": 8400,
+      "processing_seconds": 1.1580910980701447,
+      "training_seconds": 2.5607885140925646,
+      "prediction_seconds": 0.2229208368808031,
+      "prediction_checksum": 8874.414207451473,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 0,
+          "rows": 480
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 1,
+          "rows": 576
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 2,
+          "rows": 480
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 3,
+          "rows": 696
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 4,
+          "rows": 648
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 5,
+          "rows": 528
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 6,
+          "rows": 336
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 7,
+          "rows": 672
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 8,
+          "rows": 600
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 9,
+          "rows": 312
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 10,
+          "rows": 576
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 11,
+          "rows": 600
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 12,
+          "rows": 456
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 13,
+          "rows": 576
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 14,
+          "rows": 384
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 15,
+          "rows": 480
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 1,
+      "buildings": 150,
+      "training_targets": 111600,
+      "test_targets": 25200,
+      "processing_seconds": 1.464770220220089,
+      "training_seconds": 3.6879524122923613,
+      "prediction_seconds": 0.23413392528891563,
+      "prediction_checksum": 27633.650293670442,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 0,
+          "rows": 1344
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 1,
+          "rows": 672
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 2,
+          "rows": 1680
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 3,
+          "rows": 1680
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 4,
+          "rows": 1680
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 5,
+          "rows": 1848
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 6,
+          "rows": 1008
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 7,
+          "rows": 1512
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 8,
+          "rows": 1680
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 9,
+          "rows": 1512
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 10,
+          "rows": 1512
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 11,
+          "rows": 504
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 12,
+          "rows": 2184
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 13,
+          "rows": 1848
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 14,
+          "rows": 1848
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 15,
+          "rows": 2688
+        }
+      ]
+    },
+    {
+      "model": "rf",
+      "repeat": 3,
+      "buildings": 300,
+      "training_targets": 223200,
+      "test_targets": 50400,
+      "processing_seconds": 2.491232292726636,
+      "training_seconds": 5.2334479708224535,
+      "prediction_seconds": 0.2540288660675287,
+      "prediction_checksum": 54558.40854462772,
+      "partitions": 16,
+      "workers": [
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 0,
+          "rows": 2832
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 1,
+          "rows": 3696
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 2,
+          "rows": 3096
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 3,
+          "rows": 3576
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 4,
+          "rows": 3144
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 5,
+          "rows": 3144
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 6,
+          "rows": 2856
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 7,
+          "rows": 2904
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 8,
+          "rows": 3240
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 9,
+          "rows": 2760
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 10,
+          "rows": 3792
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 11,
+          "rows": 3696
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988852,
+          "partition": 12,
+          "rows": 3096
+        },
+        {
+          "host": "phoenix",
+          "pid": 1988853,
+          "partition": 13,
+          "rows": 3120
+        },
+        {
+          "host": "montgomery",
+          "pid": 116854,
+          "partition": 14,
+          "rows": 2760
+        },
+        {
+          "host": "montgomery",
+          "pid": 116855,
+          "partition": 15,
+          "rows": 2688
+        }
+      ]
+    }
+  ],
+  "observed_worker_hosts": [
+    "montgomery",
+    "phoenix"
+  ],
+  "status": "passed"
+}

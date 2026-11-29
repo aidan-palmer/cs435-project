@@ -1,0 +1,167 @@
+{
+  "git_head": "da3e48c4ff710361fd4b6207bec67dfef8f7a218",
+  "worktree_changes": [],
+  "source_files": [
+    {
+      "path": "scripts/allocate_solar.py",
+      "sha256": "2ec852691143b60fcdceb6e8239c912d0ab532bcdbd7c7705e3a221f17d250e1"
+    },
+    {
+      "path": "scripts/allocation_experiments.py",
+      "sha256": "a3c777a54625f6feb1d2fc043a99866d239226ac4f73c08444619f1a8f60587a"
+    },
+    {
+      "path": "scripts/allocation_results.py",
+      "sha256": "66ce028746141212388200ca6590ac4b0422cacf6471c9f61cd8389f113b6481"
+    },
+    {
+      "path": "scripts/audit_time_alignment.py",
+      "sha256": "2f39b52f485331500b6cb1f8a58ac3aff0c627691965faa16c62e6e0925a2965"
+    },
+    {
+      "path": "scripts/benchmark_scaling.py",
+      "sha256": "e2b11ea14deba465553ba0b836884ee2a5a6a5a5f17158433e621a5b36c51010"
+    },
+    {
+      "path": "scripts/build_final_dashboard.py",
+      "sha256": "974357f2c7bdf874e8f6b9026ba93966b7ab5d381ced2bb545a8055da6a34e54"
+    },
+    {
+      "path": "scripts/build_model_features.py",
+      "sha256": "bcc87e5c57e4f57b6268fd883c6ebc3ce55aecb7bc6e5625e09c14e19b68616a"
+    },
+    {
+      "path": "scripts/build_pvwatts_profile.py",
+      "sha256": "2f50eac0ec72edeeecb0549bc0c4484c7ecd2cfc35e1b42196ec41ff6217790a"
+    },
+    {
+      "path": "scripts/build_results_dashboard.py",
+      "sha256": "e663ac6ba424ad39e2607cede52ab3261123c0152ca8d09b230797c8c6429c19"
+    },
+    {
+      "path": "scripts/cluster_benchmark.py",
+      "sha256": "dcc04d2fd892d629f39be096dcf320c845328ed7c589f55e59e9b59e49698921"
+    },
+    {
+      "path": "scripts/compare_study_runs.py",
+      "sha256": "3222863197eba2119adab0fe4bc5cde9765ed7af62392600e125ec0db68eaa44"
+    },
+    {
+      "path": "scripts/convert_parquet.py",
+      "sha256": "84fd7bf5c675c98e92fa5685d3b61a3cd69a2befd0c7c83ff7b0631f9438058f"
+    },
+    {
+      "path": "scripts/download_larimer_baseline.py",
+      "sha256": "013d8921d4b896d7924776010a5173471c40e4ff986851134de920b044253c9c"
+    },
+    {
+      "path": "scripts/export_evidence.py",
+      "sha256": "5876c773ee4900f02135eff5d7811a42dcb548e73b5a5c344da050e33be5fada"
+    },
+    {
+      "path": "scripts/final_allocation.py",
+      "sha256": "776e83217d60257a99eaaeb26140cdf599e085eb4af5c864ea24aeed6a7a7555"
+    },
+    {
+      "path": "scripts/final_dashboard_data.py",
+      "sha256": "3e422894de55019bcab39c1feca14d4acd2cdd61d0112cb578597b842a2e029d"
+    },
+    {
+      "path": "scripts/hourly_alignment.py",
+      "sha256": "7951f168a6f51957475fd9018f941d8900801ae5efebedf04d6e651bc3caf605"
+    },
+    {
+      "path": "scripts/housing_features.py",
+      "sha256": "a74230c00cd8bcc463c9e5c1e72d7a252060303132c51b4a9a349604177b6008"
+    },
+    {
+      "path": "scripts/join_resstock_pvwatts.py",
+      "sha256": "a394359f5de9ff7a691bc87c94224d01a0024e834462016e17a6f85c6773b067"
+    },
+    {
+      "path": "scripts/lstm_context.py",
+      "sha256": "4e6ee8064e69a634b15dc28e9a80564d103ea2a2ec25639b76e5c560430580fe"
+    },
+    {
+      "path": "scripts/package_yarn_job.py",
+      "sha256": "9fede1803e0ad9ac4eb0a4b79551ac9f68c2d178f01c24f5c9f0c3c5a5b7f2a3"
+    },
+    {
+      "path": "scripts/predict_lstm.py",
+      "sha256": "abe0672326d1593ea3966e381f9442df0461648787a13df852e5489c72bf4c0d"
+    },
+    {
+      "path": "scripts/prepare_allocation.py",
+      "sha256": "db22d4c54467a5be02ea588992d5f373b5dacc8eb10d4d8109842a2e9a6a5a9e"
+    },
+    {
+      "path": "scripts/prepare_lstm_data.py",
+      "sha256": "73899f102a2339b5a852c46d0020911fd3c8bf0dc89c53e8f23fc38bb91e664e"
+    },
+    {
+      "path": "scripts/pvwatts_api.py",
+      "sha256": "8e3e89746b315cd469001603a1aeb718cf3c45f5c4a146fcb21e92d8d92369b3"
+    },
+    {
+      "path": "scripts/replay_final_models.py",
+      "sha256": "46309e99cf7feabfa265f5d87242be91a3058888c5dad2af45993676128d596a"
+    },
+    {
+      "path": "scripts/reproduce_final_study.py",
+      "sha256": "2ff87c75f461953de226325facad4049a0321086bb042795b69ae4859f92a16e"
+    },
+    {
+      "path": "scripts/reproduction_bundle.py",
+      "sha256": "f1bb25d2785c8de48ed1726ca2c9e12a7c1e88688acc18a24336699eb358c454"
+    },
+    {
+      "path": "scripts/resstock_pilot.py",
+      "sha256": "c75c00d6498e1c75294acbc00ba2ce3ce519398e23d97aad86096b08eb69f92e"
+    },
+    {
+      "path": "scripts/runtime_evidence.py",
+      "sha256": "27c4e4e761fe9a28919fa9b85b32a55bb5f3f25e5f27115c0d8696dfa802b9ab"
+    },
+    {
+      "path": "scripts/seasonal_naive.py",
+      "sha256": "a561ebca2d36c2c0a53e70257d294715dc6daff0de4617d9e970b6db4ebb554f"
+    },
+    {
+      "path": "scripts/serve_grid_dashboard.py",
+      "sha256": "0f1031d906f6a34b156dad11e2af8cb2917868d82fb77add3832cb77af8ed5d3"
+    },
+    {
+      "path": "scripts/simulate_grid_import.py",
+      "sha256": "5508938b5bd3936ff349819912499e6318a00f9cbf344ed5a3ef6fc4ed045c9e"
+    },
+    {
+      "path": "scripts/study_paths.py",
+      "sha256": "ead3e98d368b00d23a630eb685b1a1d34289ba218f78a93d2615b9c07fdc72c6"
+    },
+    {
+      "path": "scripts/study_results.py",
+      "sha256": "8e2201e0958c5087a5e975f5144c477efe3c32908748bd766dd7ace3a837e209"
+    },
+    {
+      "path": "scripts/submit_yarn.py",
+      "sha256": "fff35e290dafa54ebb19e1f416cd61669b996cc7ebf1f715a1e97f4dbb63df79"
+    },
+    {
+      "path": "scripts/summarize_forecasts.py",
+      "sha256": "ba6db9e4548fe6a21584f14c1a0373177ee14cd37f0554d30b84927bd262d6f1"
+    },
+    {
+      "path": "scripts/train_lstm.py",
+      "sha256": "10dba8c4d5a48a4b0f8c306920ad3876331f702d68329e08bb2ca672b092b178"
+    },
+    {
+      "path": "scripts/train_random_forest.py",
+      "sha256": "526e65ff35af143f3ea1bf3b0deb6193884abc896e25a8c4956cd63b68433baa"
+    },
+    {
+      "path": "scripts/verify_final_study.py",
+      "sha256": "97abf2f2e69be304b7878da8c872431feaca0dfbc3cbf038b417b81f1544e537"
+    }
+  ],
+  "code_zip_sha256": "89ead2273795cc493fd87f009c20a4a4f803d61906e1a0957ad7356b893ce551"
+}
