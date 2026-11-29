@@ -12,7 +12,8 @@ DEFAULT_RESULTS=Path(__file__).resolve().parents[1]/'data/processed/dashboard-re
 
 class StudyResults:
     DOWNLOADS={'forecast':'forecast_accuracy.csv','allocation':'allocation_comparison.csv',
-               'runtime':'runtime.csv','snapshot':'results.json','scaling':'scaling.csv'}
+               'runtime':'runtime.csv','snapshot':'results.json','scaling':'scaling.csv',
+               'cluster-summary':'cluster_summary.csv','cluster-measurements':'cluster_measurements.csv'}
 
     def __init__(self,directory=DEFAULT_RESULTS,repo=None):
         self.directory=Path(directory)

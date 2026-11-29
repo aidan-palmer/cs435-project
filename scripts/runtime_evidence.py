@@ -28,6 +28,7 @@ def save_runtime(path, phases, configuration, spark=None):
         except metadata.PackageNotFoundError:pass
     if spark is not None:
         record['environment'].update(spark=spark.version,master=spark.sparkContext.master,
+            application_id=spark.sparkContext.applicationId,
             default_parallelism=spark.sparkContext.defaultParallelism,
             shuffle_partitions=spark.conf.get('spark.sql.shuffle.partitions'))
         if spark.sparkContext.master=='yarn':record['scope']='One measured Spark run submitted to YARN; physical topology and repeated-run uncertainty require separate evidence'
@@ -38,7 +39,7 @@ def save_runtime(path, phases, configuration, spark=None):
                 package=json.loads(manifest.read_text())
                 record['code_sha256']={row['path']:row['sha256'] for row in package['source_files']}
                 record['source_zip_sha256']=package['code_zip_sha256']
-    if str(path).startswith(('hdfs://','viewfs://')):
+    if str(path).startswith(('hdfs://','viewfs://')) or (spark is not None and spark.sparkContext.master=='yarn' and str(path).startswith('/')):
         if spark is None:raise ValueError('A Spark session is required for distributed runtime output')
         target=spark._jvm.org.apache.hadoop.fs.Path(str(path))
         fs=target.getFileSystem(spark._jsc.hadoopConfiguration())

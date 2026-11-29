@@ -58,3 +58,6 @@ output*
 /data/processed/dashboard-results/
 
 /data/processed/final-study-*/
+
+# Personal cluster client paths and resource settings
+/configs/cluster.local.json

@@ -81,9 +81,26 @@ Eight one-at-a-time scenarios vary installation cost, PV capacity and the consta
 - `tests/` contains data-quality, feature-availability, allocation, API and HTML checks.
 - Raw/prepared data and trained models are distributed separately from source control.
 
+## Run on a teammate cluster
+
+Each teammate uses their own Hadoop/YARN client configuration; NameNodes and ResourceManagers come from its XML files, and YARN chooses their registered workers. The application does not require the historical school hostnames. Copy `configs/cluster.example.json` to the Git-ignored `configs/cluster.local.json`, set your Python path, queue/resources and optional configuration directories, then pass `--cluster-config configs/cluster.local.json` to either submission stage. Existing `HADOOP_CONF_DIR`/`YARN_CONF_DIR` are inherited. `--dry-run` prints the command without submitting. See [the portable cluster workflow](docs/CLUSTER_RUN.md#use-your-own-namenode-resourcemanager-and-workers).
+
+Each new run uses its own HDFS output path, application IDs, observed worker hosts and evidence directory. The importer discovers the run folder and reads application IDs from your scheduler records. Historical school results below remain separate from teammate reproductions.
+
 ## Proposal completion and cluster execution
 
-The final measured runs so far are local Spark and CPU TensorFlow. An HDFS path, a merge description, or a local Spark installation does not establish multi-node execution. [CLUSTER_RUN.md](docs/CLUSTER_RUN.md) describes uploading inputs to HDFS, preparing aligned hourly data, submitting the fixed RF benchmark on YARN, and retaining the actual application ID, worker hosts, resources and timings. The cluster requirement remains pending until that run is executed. A single-machine YARN exercise must be labeled accordingly.
+The class YARN preprocessing application `application_1790359980575_0002` finished with `SUCCEEDED`; the supplied terminal summary verifies 5,019,480 rows across 573 profiles and 23.6594 seconds of processing. The RF benchmark application `application_1790359980575_0003` also finished with `SUCCEEDED`. The transferred evidence independently verifies all 12 measurements and task-worker hosts `montgomery` and `phoenix`, with evidence status `passed`. Spark 4.1.1 and Python 3.13.5 were used; explicitly selecting the shared Python interpreter resolved the initial driver import failure.
+
+| Buildings | Preparation median s | Training median s | Prediction median s |
+|---|---:|---:|---:|
+| 50 | 1.158 | 2.561 | 0.231 |
+| 150 | 1.608 | 3.730 | 0.253 |
+| 300 | 2.538 | 5.233 | 0.280 |
+| 573 | 3.740 | 8.632 | 0.323 |
+
+These medians were independently recalculated from the transferred repeat records. [Verified cluster results](results/cluster/class-yarn-v1/verification.json), [raw measurements](results/cluster/class-yarn-v1/measurements.csv) and [summary with IQR and ranges](results/cluster/class-yarn-v1/summary.csv) are retained. Source verification matches all 40 packaged source files to clean commit `da3e48c`. The fitted RF model, scheduler success records and submission logs are included in the separate class-cluster evidence archive. The dashboard and report expose these results as a separate cluster case.
+
+The requested configuration was two executors with two cores and 2 GiB each, a 2 GiB driver, fixed allocation and default parallelism four. Independent physical topology, time-resolved allocation traces, an HDFS input checksum inventory and successful driver/executor logs were not supplied; YARN log aggregation was disabled. Distinct worker-task observations and successful scheduler status are retained. Different environments prevent treating local/cluster time ratios as controlled speedups. This distributed case is RF; TensorFlow training remains local CPU. [CLUSTER_RUN.md](docs/CLUSTER_RUN.md) documents the submission and evidence workflow.
 
 The context LSTM implements the proposed housing/weather/calendar inputs as an additional fitted variant. The original history-only variants retain their original labels and results. Batteries, detailed roofs and genetic algorithms remain stretch goals. More training seeds, hourly marginal emissions and new physical PV capacity runs are optional robustness extensions.
 

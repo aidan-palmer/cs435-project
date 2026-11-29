@@ -75,6 +75,15 @@ def extend_final(repo,result,series,registry,paths,output,study_root=None):
     result['remaining']=[dict(priority=1,title='Measured study evidence',detail=f'Full matched forecasting, housing-feature comparison, one-time planning, {len(cases)} allocation cases, and repeated local scaling are documented.'),
         dict(priority=2,title='Interpret the limits',detail='Simulated Larimer profiles are not actual property recommendations. Weekly planning profiles, fixed-shape PV scaling, constant emissions, and local CPU execution remain explicit assumptions.'),
         dict(priority=3,title='Cluster run still requires execution',detail='A YARN submission bundle is available. Retain the actual application ID, worker hosts, resources and timings after running on the class cluster; local measurements do not establish cluster execution.')]
+    cluster_root=repo/'results/cluster/class-yarn-v1'
+    if (cluster_root/'verification.json').is_file():
+        cluster=json.loads((cluster_root/'verification.json').read_text())
+        if cluster['status']!='passed' or not cluster['committed_source_verified']:raise ValueError('Cluster bundle has not passed source/evidence verification')
+        result['cluster']=cluster
+        result['remaining'][-1]=dict(priority=3,title='Class YARN run verified',detail='Preprocessing and 12 RF measurements succeeded; prediction tasks were observed on Montgomery and Phoenix. Source hashes and repeat records are verified. TensorFlow remains local CPU; physical topology and full allocation traces were not supplied.')
+        for source,name in [('summary.csv','cluster_summary.csv'),('measurements.csv','cluster_measurements.csv')]:
+            (output/name).write_bytes((cluster_root/source).read_bytes())
+        paths.extend(cluster_root/name for name in ['verification.json','summary.csv','measurements.csv','evidence.json','source_manifest.json','bundle_manifest.json'])
     accuracy.to_csv(output/'forecast_accuracy.csv',index=False)
     summary.to_csv(output/'scaling.csv',index=False)
     result['full_study']=json.loads((evaluation/'protocol.json').read_text())

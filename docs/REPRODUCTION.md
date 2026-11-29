@@ -25,7 +25,7 @@ Use the README commands to create a new Python 3.12 environment with Java 17 and
 
 `execution.json` retains stage commands, per-stage source hashes, elapsed times, return codes, failed attempts and validated retained-artifact events. `--resume` skips only completed artifacts with actual Parquet parts. Earlier repository revisions committed some Spark success/CRC markers without their ignored data. The runner archives such marker-only directories under the run's `checkout-placeholders/` instead of deleting or mistaking them for datasets.
 
-Saved-model replay, full-data tests, clean-source tests, fresh dependency installation and fresh model training are different checks. Only after all required stages are present does the runner write `reproduction_status.json` as locally complete. The actual YARN run is a separate pending field, not implied by that status.
+Saved-model replay, full-data tests, clean-source tests, fresh dependency installation and fresh model training are different checks. Only after all required stages are present does the runner write `reproduction_status.json` as locally complete. The local runner does not itself execute YARN. Its historical status records keep that separate field; the later verified class case is recorded independently in `results/cluster/class-yarn-v1/verification.json`, with successful preprocessing and twelve RF measurements on two observed task-worker hosts.
 
 During implementation, a fresh clone may receive an explicit source overlay before the fixes are committed. Such a run records its base revision and overlay manifest and is not called an unmodified published-source reproduction. Commit and publish the final code before the class SSH clone/re-run. Per-stage snapshots identify any orchestration/reporting changes made between stages.
 
@@ -37,9 +37,9 @@ The LSTM history state, housing vector and flattened target calendar are concate
 
 `normalization.json` retains the static encoding and lookup; `predict_lstm.py` recognizes context models and exports matched forecasts without retraining. Tests check train-only static encoding and that changing future demand cannot change context inputs. The first full context run scored MAE 0.461231 and RMSE 0.981844 kWh and replayed all 742,608 predictions exactly. This variant is reported even though it did not improve the temperature LSTM; completing the feature commitment is not evidence of better accuracy.
 
-## SSH HDFS and YARN handoff
+## SSH HDFS and YARN execution
 
-Follow `CLUSTER_RUN.md` once the source is cloned on the class SSH host. Import the same archive, upload intervals to HDFS and submit the provided preprocessing and fixed RF case through the actual class YARN environment. Keep application IDs, scheduler logs, actual worker hosts/resources, source hash and repeat measurements. The current Arrow-based TensorFlow trainer reads local/shared filesystem Parquet; copy any HDFS sequence output to an allocated compute environment before training it.
+The class preprocessing and RF benchmark have now succeeded and their transferred evidence has passed independent source/repeat/worker verification. For another run, follow `CLUSTER_RUN.md` once the source is cloned on the class SSH host. Import the same archive, upload intervals to HDFS and submit the provided preprocessing and fixed RF case through the actual class YARN environment. Keep application IDs, scheduler logs, actual worker hosts/resources, source hash and repeat measurements. The current Arrow-based TensorFlow trainer reads local/shared filesystem Parquet; copy any HDFS sequence output to an allocated compute environment before training it.
 
 Do not copy the macOS virtual environment to Linux or mix its pinned Spark jars silently with a different class distribution. A multi-host YARN case must be executed and inspected before closing the proposal's cluster requirement. A single-machine YARN exercise is labeled as such. The packaging scripts and instructions alone are not an executed cluster result.
 

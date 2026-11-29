@@ -31,11 +31,18 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--study-root',type=Path,default=REPO/'outputs/final-study-v1')
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--cluster-results',type=Path,default=REPO/'results/cluster/class-yarn-v1')
     args=parser.parse_args();run=args.study_root.resolve();out=args.output.resolve()
     verification=json.loads((run/'verification.json').read_text())
     if verification['status']!='passed':raise ValueError('Verify the study before reporting')
     out.mkdir(parents=True,exist_ok=False);figures=out/'figures';figures.mkdir()
     tables=out/'tables';tables.mkdir()
+    cluster=None
+    if (args.cluster_results/'verification.json').is_file():
+        cluster=json.loads((args.cluster_results/'verification.json').read_text())
+        if cluster['status']!='passed' or not cluster['committed_source_verified']:raise ValueError('Cluster evidence/source checks have not passed')
+        import shutil
+        for name in ['summary.csv','measurements.csv']:shutil.copy2(args.cluster_results/name,tables/('cluster_'+name))
     accuracy=pd.read_csv(run/'evaluation/forecast_accuracy.csv').set_index('model')
     allocations=pd.read_csv(run/'evaluation/allocation_comparison.csv')
     scaling=pd.read_csv(run/'scaling/summary.csv')
@@ -109,6 +116,14 @@ def main():
     meta=pd.read_csv(metadata_path(REPO),dtype=str);meta=meta[meta.upgrade.eq('0')&meta.bldg_id.isin(ids)]
     city=meta['in.city'].fillna('Unknown').value_counts();city.to_csv(tables/'city_counts.csv',header=['profiles'])
     fig,ax=plt.subplots(figsize=(9,3));ax.barh(city.index,city.values,color=palette[:len(city)]);ax.invert_yaxis();ax.set_xlabel('Simulated profiles');save(fig,'geography')
+    if cluster:
+        frame=pd.DataFrame(cluster['summaries'])
+        fig,axes=plt.subplots(1,3,figsize=(10,3.1))
+        for ax,phase,label in zip(axes,['processing_seconds','training_seconds','prediction_seconds'],['Preparation','Training','Prediction']):
+            ax.plot(frame.buildings,frame[phase+'_median'],marker='o',color='#2864A0')
+            ax.fill_between(frame.buildings,frame[phase+'_min'],frame[phase+'_max'],alpha=.15,color='#2864A0')
+            ax.set_title(label,loc='left');ax.set_xlabel('Buildings');ax.set_ylabel('Seconds');ax.set_xticks([50,150,300,573]);ax.grid(alpha=.15)
+        save(fig,'cluster_scaling')
 
     doc=Document();section=doc.sections[0];section.top_margin=section.bottom_margin=Inches(.65);section.left_margin=section.right_margin=Inches(.7)
     doc.styles['Normal'].font.name='Calibri';doc.styles['Normal'].font.size=Pt(10.5);doc.styles['Normal'].paragraph_format.space_after=Pt(7)
@@ -145,13 +160,13 @@ def main():
     title='Forecasting residential demand to guide solar investment'
     doc.add_paragraph(title,'Title');story.append(Paragraph(title,styles['Title']))
     p('Reese Edens, Calvin Edlund, Kaleb Flowers, and Aidan Palmer')
-    p('Fresh-checkout reproduction and LSTM context study | '+datetime.now(timezone.utc).astimezone(__import__('zoneinfo').ZoneInfo('America/Denver')).strftime('%d %B %Y'))
+    p(('Reproduction LSTM context and class cluster study | ' if cluster else 'Fresh-checkout reproduction and LSTM context study | ')+datetime.now(timezone.utc).astimezone(__import__('zoneinfo').ZoneInfo('America/Denver')).strftime('%d %B %Y'))
     heading('Research question and findings')
     p('We evaluate whether next-day residential demand forecasts improve simulated solar placement under fixed budgets. The aligned cohort contains 573 simulated Larimer County profiles; 382 detached profiles are installation candidates. Forecasting uses 742,608 common held-out hourly targets per method. The context variant supplies static housing and known future calendar inputs in addition to historical demand and temperature.')
     best_mae=accuracy.mae_kwh.idxmin();best_rmse=accuracy.rmse_kwh.idxmin()
     p(f'The lowest observed MAE is {LABEL[best_mae]} at {accuracy.loc[best_mae,"mae_kwh"]:.4f} kWh; the lowest RMSE is {LABEL[best_rmse]} at {accuracy.loc[best_rmse,"rmse_kwh"]:.4f} kWh. These are single-seed descriptive results. More input fields or lower demand error do not guarantee a better solar portfolio.')
     p(f'The evaluator retains {len(allocations):,} allocation cases and 100 paired random controls per case. At the added $54,000 five-home reference, methods realize {base.realized_kg.min():,.2f}-{base.realized_kg.max():,.2f} kg modeled avoided CO2 versus a random mean of {base.random_mean_kg.iloc[0]:,.2f} kg. The original $15,000/$20,000 scenarios each fund one system at the $10,800 cost assumption.')
-    p('Input acquisition from a hashed frozen source bundle, preparation, full training, evaluation, repeated local scaling, saved-model replay, dashboard generation and this report are separate recorded stages. The source overlay and dependency installation are retained. The class YARN run still requires execution after SSH/HDFS access; no local timing is labeled as multi-node evidence.')
+    p('Input acquisition from a hashed frozen source bundle, preparation, full training, evaluation, repeated local scaling, saved-model replay, dashboard generation and this report are separate recorded stages. The source overlay and dependency installation are retained. '+('The class YARN preprocessing and RF benchmark succeeded; twelve repeat records and task observations on Montgomery and Phoenix have been verified against the transferred evidence. TensorFlow training remains local CPU.' if cluster else 'The class YARN run still requires execution after SSH/HDFS access; no local timing is labeled as multi-node evidence.'))
     p('All demand and benefits are simulated. Typical-year PV, constant regional emissions, fixed-shape PV capacity changes, immediate installation and periodic weekly planning are explicit assumptions. No measured household carbon savings, parcel feasibility or population-generalization claim follows.')
 
     page('Data and forecast availability')
@@ -214,28 +229,43 @@ def main():
     p('Full-run RF fit reports the selected configuration only; total tuning and validation time is retained in the runtime CSV. LSTM fit includes validation during executed epochs. Prediction includes test metrics and, for LSTM, Parquet export; pure model-call times are separately recorded. Validation forecast export is a separate phase. RF and LSTM lanes can run concurrently during reproduction. These observations describe the executed workflow, not a controlled universal speed ranking.')
     p('The repeated size-scaling experiment runs after model training completes and uses its own fixed short protocol. Spark startup, OS cache behavior, thread limits, partition counts, source settings and actual package versions are retained in per-stage records. Training and prediction timings do not demonstrate multi-machine speedup.')
 
+    if cluster:
+        page('Measured RF computation on the class YARN cluster')
+        image('cluster_scaling','Figure 7. Three RF measurements at each cohort size on YARN. Lines show medians and shading spans observed minima and maxima; these are not confidence intervals.')
+        table(['Buildings','Preparation median s','Training median s','Prediction median s'],[[int(r['buildings']),*[f'{r[p+"_median"]:.3f}' for p in ['processing_seconds','training_seconds','prediction_seconds']]] for r in cluster['summaries']])
+        p(f'Spark {cluster["spark_version"]} with Python {cluster["python_version"]} completed application {cluster["application_id"]}. Scheduler status is SUCCEEDED. Prediction-task records cover all test rows across 16 partitions, with nonempty tasks on '+', '.join(cluster['observed_worker_hosts'])+'. All 12 standalone records agree with evidence.json. The retained 573-building fitted model is included in the evidence archive.')
+        p(f'Requested resources were two executors, two cores and 2 GiB per executor, with a 2 GiB driver; dynamic allocation was disabled and default parallelism was four. The separate preprocessing application {cluster["preprocessing_application_id"]} produced 5,019,480 hourly rows across 573 profiles in {cluster["preprocessing_seconds"]:.2f} seconds.')
+        p('The benchmark fixes RF at 50 trees and depth eight, July training, seven validation days and seven test days; a ten-building warm-up is excluded. Preparation materializes inputs and prediction materializes a checksum. CSV tables retain medians, IQR and observed ranges. Different Spark/Python versions, resources and machines prevent a controlled local-to-cluster speedup claim. TensorFlow was not trained across YARN workers.')
+        p('The source ZIP and 40 source-file hashes match the clean committed revision '+cluster['source_revision'][:12]+'. Requested settings and scheduler aggregate resource use are retained; physical topology and time-resolved container allocations are not independently established. Log aggregation was disabled; successful scheduler status and submission logs are retained. HDFS input identity is a path/count record, without a separate HDFS checksum inventory.')
+
     page('Annual simulation and regional scope')
-    image('monthly_grid','Figure 7. Annual context across all 573 profiles, each hypothetically receiving a representative 4 kW system. Monthly bins follow the Colorado calendar.')
+    image('monthly_grid',f'Figure {8 if cluster else 7}. Annual context across all 573 profiles, each hypothetically receiving a representative 4 kW system. Monthly bins follow the Colorado calendar.')
     p(f'Annual grid import changes from {annual.grid_import_without_solar_kwh/1000:,.2f} to {annual.grid_import_with_solar_kwh/1000:,.2f} MWh, a {100*(1-annual.grid_import_with_solar_kwh/annual.grid_import_without_solar_kwh):.2f}% reduction. This all-profile scenario is separate from shorter budget-limited portfolios.')
-    image('geography','Figure 8. Published city/census-place tags for the unweighted simulated cohort. Tags are not household locations or parcel addresses.')
+    image('geography',f'Figure {9 if cluster else 8}. Published city/census-place tags for the unweighted simulated cohort. Tags are not household locations or parcel addresses.')
     p('Larimer County is regional context for Fort Collins. The 382 detached profiles do not have verified ownership, roofs or structural suitability. Separate ACS county housing estimates describe contextual housing stock, not population weights for these 2018 simulations.')
 
-    page('Reproduction record and class cluster handoff')
-    acquisition=REPO/'reproduction-artifacts/input_acquisition.json'
+    page('Reproduction and class cluster evidence')
+    def record_path(name):
+        local=run/'reproduction-records'/name
+        return local if local.is_file() else REPO/'reproduction-artifacts'/name
+    acquisition=record_path('input_acquisition.json')
     if acquisition.exists():
         record=json.loads(acquisition.read_text());p('Source inputs were acquired and verified from the supplied frozen archive, SHA256 '+record['archive_sha256']+'. This does not claim a fresh independent download of the original public datasets. The archive contains interval inputs, metadata and PV cache, without trained models or prepared data.')
-    overlay=REPO/'reproduction-artifacts/source_overlay.json'
-    if overlay.exists():p('The fresh checkout uses an explicit implementation overlay recorded in reproduction-artifacts/source_overlay.json. It is not described as an unmodified published revision. Commit/publish that source version with the bundle before another team member reruns it.')
+    overlay=record_path('source_overlay.json')
+    if overlay.exists():p('The fresh local checkout used an explicit implementation overlay retained with its execution records. It is not described as an unmodified published revision. '+('The later class run uses the published clean revision '+cluster['source_revision'][:12]+' with an independently verified source bundle. Subsequent reporting and submission-helper changes are separate from the sources that produced these measurements.' if cluster else 'Commit/publish that source version with the bundle before another team member reruns it.'))
     p('The new environment has separately retained dependency-install reports, package checks, source hashes and stage execution records. Models are trained afresh; independent verification then reloads them and checks matched predictions, metric recalculation, budget arithmetic, paired controls and emissions scaling. Earlier local model replay and unit tests remain different evidence from this full rerun.')
-    comparison=REPO/'reproduction-artifacts/prediction_comparison.json'
+    comparison=record_path('prediction_comparison.json')
     if comparison.exists():
         compared=json.loads(comparison.read_text())
         if len(compared['models'])==6 and {row['model'] for row in compared['models']}=={row['model'] for row in verification['retained_model_replay']['checks']} and all(row['max_absolute_prediction_difference_kwh']==0 for row in compared['models']):
             p('Independent fresh training reproduced all six reference models\' test forecasts exactly: each matched 742,608 targets with maximum absolute prediction difference 0 kWh. This is stronger than saved-weight replay, but remains a same-platform, fixed-seed reproduction rather than evidence of statistical significance or bitwise portability to other hardware.')
     p('The portable report builder and dependency list are tracked under reporting/. The Results app snapshot and this report use the same verified CSV artifacts. Keep the input archive, source overlay/revision, execution logs, fitted models, predictions, CSVs and report together; large inputs and trained outputs are supplied separately from Git.')
-    heading('YARN execution remains pending')
-    p('After cloning on the class SSH host, import the archive, upload interval files to HDFS and follow docs/CLUSTER_RUN.md. The supplied job records an actual YARN application ID, worker task hostnames, resource settings, source manifest and phase times. Its default requires at least two observed worker hostnames. Physical topology must be stated separately; single-machine YARN or local Spark does not establish multi-machine performance.')
-    p('Retain scheduler status/logs and download the measured evidence for the report. TensorFlow is not claimed to train across YARN workers. The context LSTM completes the housing/weather/calendar input variant; the actual class-cluster requirement remains open until execution and evidence review.')
+    heading('Class YARN execution verified' if cluster else 'YARN execution remains pending')
+    if cluster:
+        p('The transferred archive retains scheduler status, submission logs, runtime JSON, twelve raw repeat records, worker probes, source ZIP/manifest and a fitted RF model. Verification recalculates the summaries, checks per-repeat target and partition coverage, confirms both worker hosts, and matches all packaged source hashes to the committed revision. Archive/file hashes are retained with the reporting package.')
+        p('The first application failed before Spark initialization because an older container Python could not import PySpark. Explicitly selecting /usr/local/python-env/py313/bin/python3 for driver and executors resolved the failure. Failed-attempt logs remain evidence of troubleshooting, not successful timings. The distributed RF case now supplies the cluster execution evidence; it does not demonstrate distributed TensorFlow training or controlled speedup.')
+    else:
+        p('Follow docs/CLUSTER_RUN.md after SSH/HDFS access. Retain actual YARN application status, worker observations, resources, source manifest and measured repeats before completing the cluster claim.')
 
     page('Sources and interpretation boundaries')
     for text in ['Demand and metadata: ResStock AMY 2018 Release 2 baseline, original acquisition paths and transformations in docs/DATA.md; https://data.openei.org/submissions/4520. Simulated records, not actual property addresses.',
@@ -256,27 +286,36 @@ def main():
     completion_text=[]
     def note(text):
         completion.append(Paragraph(escape(text),styles['Copy']));completion_text.append(text)
-    note(f'The fresh local workflow rebuilds inputs, fits all {len(verification["retained_model_replay"]["checks"])} model variants, evaluates the common test set, rebuilds allocation/scaling evidence, reloads the models, and generates the app and report. The source is an explicit implementation overlay on a fresh checkout; publish those changes before the class SSH clone.')
+    note(f'The fresh local workflow rebuilds inputs, fits all {len(verification["retained_model_replay"]["checks"])} model variants, evaluates the common test set, rebuilds allocation/scaling evidence, reloads the models, and generates the app and report. The source is an explicit implementation overlay on a fresh checkout. '+('The later class YARN run uses a clean published revision and a separately verified source bundle.' if cluster else 'Publish those changes before the class SSH clone.'))
     note(f'Forecasting uses 573 simulated profiles and 742,608 common held-out targets per method. Allocation uses 382 detached candidates and {len(allocations)} cases. The original $15,000/$20,000 budgets are retained; $54,000 is an additional five-home reference at the historical $10,800 system-cost assumption.')
-    note('README cleanup makes the aligned results primary, labels the 728,856-target logs as historical, supplies environment/input/run commands, and distinguishes local evidence from the still-pending cluster case. Portable report code and dependencies are now included under reporting/.')
+    note('README cleanup makes the aligned results primary, labels the 728,856-target logs as historical, supplies environment/input/run commands, and distinguishes local evidence from the separately measured class cluster case. Portable report code and dependencies are included under reporting/.')
     if 'lstm-context' in accuracy.index:
         c=accuracy.loc['lstm-context'];note(f'The added LSTM context model combines demand/temperature history, floor area, heating fuel and known target calendar. It scores MAE {c.mae_kwh:.6f} and RMSE {c.rmse_kwh:.6f} kWh. The input-family commitment is implemented; the observed accuracy is reported even though it does not improve the temperature LSTM.')
     note('Independent prediction comparisons and saved-model replay are retained as different checks. Inspect reproduction-artifacts/prediction_comparison.json for the fresh-training comparison. Same-platform, fixed-seed reproducibility does not establish statistical significance or guaranteed bitwise portability.')
     note('The local repeated scaling protocol contains three measurements at four nested sizes for RF and LSTM. Its fixed short models differ from full accuracy tuning. No local runtime is labeled as multi-machine speedup.')
-    completion.append(PageBreak());completion.append(Paragraph('What to do after SSH and HDFS access',styles['Heading1']))
-    for text in [
+    completion.append(PageBreak());completion.append(Paragraph('Cluster evidence and final submission checks' if cluster else 'What to do after SSH and HDFS access',styles['Heading1']))
+    remaining=[
         '1. Commit and publish the new source changes, then clone that revision on the class SSH host. Keep the recorded source revision and source-bundle manifest with the run.',
         '2. Transfer frozen-inputs.tar and its checksum, import with scripts/reproduction_bundle.py, and retain the acquisition log. Use the class environment; do not copy the macOS virtual environment to Linux.',
         '3. Follow docs/CLUSTER_RUN.md to upload interval files to HDFS, package the Python sources and submit preprocessing plus the fixed RF case through YARN. Use the class queue and supported Spark/Python/Java versions.',
         '4. Retain actual YARN application status/logs, observed worker hosts, resources, source/input hashes and the raw repeat measurements. The default evidence check requires at least two measured worker hostnames. A single-machine exercise must be identified as such.',
         '5. Download the cluster evidence and add its measured results to the report. Complete team review of figures, assumptions and citations, and rehearse the application demonstration.',
         'The proposal cluster requirement remains pending until the class job has actually run and its evidence is reviewed. A prepared submission package, HDFS path or local Spark run does not close it. Batteries, detailed roofs and genetic algorithms remain secondary proposal goals.'
-    ]:note(text)
+    ]
+    if cluster:
+        remaining=[
+            f'Class preprocessing {cluster["preprocessing_application_id"]} and RF benchmark {cluster["application_id"]} both finished with SUCCEEDED. Preprocessing covered 5,019,480 hourly rows and 573 profiles in {cluster["preprocessing_seconds"]:.2f} seconds. Twelve RF repeat records and task-worker hosts Montgomery and Phoenix have been independently checked.',
+            'Source verification matches the source ZIP and all 40 source-file hashes to the clean published revision '+cluster['source_revision'][:12]+'. The 573-building fitted model and scheduler status/submission logs are retained. The initial Python import failure and interpreter correction remain separate troubleshooting records.',
+            'This satisfies the measured distributed RF execution case. TensorFlow training remains local CPU. Distinct task hostnames do not independently establish physical topology; requested resources and aggregate scheduler usage are not a time-resolved allocation trace. Successful driver/executor logs are not included because log aggregation was disabled. No separate HDFS input checksum inventory is supplied.',
+            'Final team tasks are to review figures, assumptions and citations; retain the matching input/evidence archives; publish the subsequent reporting and Python-selection fixes; and rehearse the app demonstration. Do not rerun successful jobs solely to replace the recorded evidence.',
+            'More seeds, physical PV reruns, hourly marginal emissions, batteries, detailed roofs and genetic algorithms remain robustness or secondary goals. Local/cluster time ratios are not controlled speedup estimates.'
+        ]
+    for text in remaining:note(text)
     SimpleDocTemplate(str(out/'proposal_completion.pdf'),pagesize=letter,leftMargin=43,rightMargin=43,topMargin=38,bottomMargin=38,title='Proposal completion and cluster handoff').build(completion,onFirstPage=footer,onLaterPages=footer)
     (out/'proposal_completion.txt').write_text('\n\n'.join(completion_text))
     (out/'report.txt').write_text('\n\n'.join(plain))
-    (out/'report_manifest.json').write_text(json.dumps(dict(study_root=str(run),verification=verification,protocol=protocol,figures=8,created_at_utc=datetime.now(timezone.utc).isoformat()),indent=2))
-    print('Built portable Word/PDF reports, eight figures and supporting tables in',out)
+    (out/'report_manifest.json').write_text(json.dumps(dict(study_root=str(run),verification=verification,protocol=protocol,cluster=cluster,figures=9 if cluster else 8,created_at_utc=datetime.now(timezone.utc).isoformat()),indent=2))
+    print('Built portable Word/PDF reports and supporting figures/tables in',out)
 
 
 if __name__=='__main__':main()

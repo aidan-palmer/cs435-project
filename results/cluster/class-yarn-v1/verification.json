@@ -1,0 +1,123 @@
+{
+  "status": "passed",
+  "application_id": "application_1790359980575_0003",
+  "preprocessing_application_id": "application_1790359980575_0002",
+  "source_revision": "da3e48c4ff710361fd4b6207bec67dfef8f7a218",
+  "source_files_verified": 40,
+  "committed_source_verified": true,
+  "source_zip_sha256": "89ead2273795cc493fd87f009c20a4a4f803d61906e1a0957ad7356b893ce551",
+  "spark_version": "4.1.1",
+  "python_version": "3.13.5",
+  "preprocessing_seconds": 23.65943997912109,
+  "hourly_rows": 5019480,
+  "buildings": 573,
+  "measurements": 12,
+  "observed_worker_hosts": [
+    "montgomery",
+    "phoenix"
+  ],
+  "resources": {
+    "spark.executor.instances": "2",
+    "spark.executor.cores": "2",
+    "spark.executor.memory": "2g",
+    "spark.executor.memoryOverhead": "unset",
+    "spark.driver.memory": "2g",
+    "spark.driver.cores": "unset",
+    "spark.dynamicAllocation.enabled": "false",
+    "spark.submit.deployMode": "cluster",
+    "spark.yarn.queue": "default"
+  },
+  "default_parallelism": 4,
+  "settings": {
+    "seed": 42,
+    "rf_trees": 50,
+    "rf_depth": 8,
+    "repeats": 3,
+    "sizes": [
+      50,
+      150,
+      300,
+      573
+    ]
+  },
+  "input": "/user/C837526670/solaropt-20261128-183656/aligned-hourly-python313",
+  "summaries": [
+    {
+      "model": "rf",
+      "buildings": 50,
+      "repeats": 3,
+      "processing_seconds_median": 1.1580910980701447,
+      "processing_seconds_min": 1.124724518507719,
+      "processing_seconds_max": 1.2085782811045647,
+      "processing_seconds_iqr": 0.04192688129842281,
+      "training_seconds_median": 2.5607885140925646,
+      "training_seconds_min": 2.392711330205202,
+      "training_seconds_max": 2.61585939116776,
+      "training_seconds_iqr": 0.1115740304812789,
+      "prediction_seconds_median": 0.23125083185732365,
+      "prediction_seconds_min": 0.2229208368808031,
+      "prediction_seconds_max": 0.23318756371736526,
+      "prediction_seconds_iqr": 0.005133363418281078
+    },
+    {
+      "model": "rf",
+      "buildings": 150,
+      "repeats": 3,
+      "processing_seconds_median": 1.6082004327327013,
+      "processing_seconds_min": 1.464770220220089,
+      "processing_seconds_max": 1.9934458658099174,
+      "processing_seconds_iqr": 0.26433782279491425,
+      "training_seconds_median": 3.729940189048648,
+      "training_seconds_min": 3.6879524122923613,
+      "training_seconds_max": 3.779751516878605,
+      "training_seconds_iqr": 0.045899552293121815,
+      "prediction_seconds_median": 0.25316034629940987,
+      "prediction_seconds_min": 0.23413392528891563,
+      "prediction_seconds_max": 0.2594767138361931,
+      "prediction_seconds_iqr": 0.012671394273638725
+    },
+    {
+      "model": "rf",
+      "buildings": 300,
+      "repeats": 3,
+      "processing_seconds_median": 2.538002386689186,
+      "processing_seconds_min": 2.491232292726636,
+      "processing_seconds_max": 2.6191023141145706,
+      "processing_seconds_iqr": 0.06393501069396734,
+      "training_seconds_median": 5.2334479708224535,
+      "training_seconds_min": 5.230764938518405,
+      "training_seconds_max": 5.817241057753563,
+      "training_seconds_iqr": 0.293238059617579,
+      "prediction_seconds_median": 0.27987954393029213,
+      "prediction_seconds_min": 0.2540288660675287,
+      "prediction_seconds_max": 0.2876054272055626,
+      "prediction_seconds_iqr": 0.016788280569016933
+    },
+    {
+      "model": "rf",
+      "buildings": 573,
+      "repeats": 3,
+      "processing_seconds_median": 3.74007660523057,
+      "processing_seconds_min": 3.727692713961005,
+      "processing_seconds_max": 4.8108491487801075,
+      "processing_seconds_iqr": 0.5415782174095511,
+      "training_seconds_median": 8.63159467279911,
+      "training_seconds_min": 7.543240005150437,
+      "training_seconds_max": 8.859817003831267,
+      "training_seconds_iqr": 0.658288499340415,
+      "prediction_seconds_median": 0.3234660383313894,
+      "prediction_seconds_min": 0.322325024753809,
+      "prediction_seconds_max": 0.36991722509264946,
+      "prediction_seconds_iqr": 0.023796100169420242
+    }
+  ],
+  "limits": [
+    "Observed distinct worker hostnames; independent physical topology inventory not supplied.",
+    "Scheduler aggregate resource usage retained; requested executor settings are not a time-resolved allocation trace.",
+    "Log aggregation disabled; submission logs and scheduler success records retained, successful driver/executor logs not supplied.",
+    "Hourly runtime code_sha256 is empty; external source ZIP and manifest are independently verified against the committed revision.",
+    "No HDFS content checksum inventory supplied; input path and hourly row/profile counts are retained.",
+    "Different Spark/Python versions and hardware from local reference; no controlled speedup claim.",
+    "Distributed RF benchmark only; TensorFlow training remains local CPU."
+  ]
+}
