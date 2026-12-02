@@ -19,7 +19,7 @@ The current aligned full-cohort comparison evaluates every method on **742,608 i
 
 The current study includes **816 allocation cases** and **24 repeated local runtime measurements**. The context LSTM combines demand/temperature histories, static floor area/heating fuel, and future calendar values known at issue. Adding context did not improve this run. The original five-model aligned study retains its own 720-case snapshot.
 
-A separate fresh-checkout run with an explicit source overlay and newly installed environment completed input import, preparation, all six model fits, evaluation, scaling, saved-model replay, dashboard and report rebuilding. Each model reproduced all 742,608 reference predictions exactly (maximum absolute difference 0 kWh), and all **82 tests passed**, with no skips. Source/input hashes and stage logs are retained. This is a same-platform fixed-seed reproduction; it is not an independent statistical replicate or an unmodified published-source run. The current overlay must be committed and published before the class SSH clone. See [the frozen original study](docs/FINAL_STUDY.md) and [the current reproduction protocol](configs/context-reproduction-v2.json).
+A separate fresh-checkout run with an explicit source overlay and newly installed environment completed input import, preparation, all six model fits, evaluation, scaling, saved-model replay, dashboard and report rebuilding. Each model reproduced all 742,608 reference predictions exactly (maximum absolute difference 0 kWh), and all **82 tests passed**, with no skips. Source/input hashes and stage logs are retained. This is a same-platform fixed-seed reproduction; it is not an independent statistical replicate or an unmodified published-source run. The source overlay was committed and published as revision 4d85e9db95ced88be0f14ca28cc1119a90bdb3b6 before the class SSH run. See [the frozen original study](docs/FINAL_STUDY.md) and [the current reproduction protocol](configs/context-reproduction-v2.json).
 
 Original aggregate logs with **728,856 targets**, stored under `results/random_forest/` and `results/lstm/`, are historical. Their preprocessing and exact paired keys were not independently recovered. Do not mix them with the new aligned prediction-level comparison. `scripts/summarize_forecasts.py` exports those historical logs only.
 
@@ -85,24 +85,26 @@ Eight one-at-a-time scenarios vary installation cost, PV capacity and the consta
 
 Each teammate uses their own Hadoop/YARN client configuration; NameNodes and ResourceManagers come from its XML files, and YARN chooses their registered workers. The application does not require the historical school hostnames. Copy `configs/cluster.example.json` to the Git-ignored `configs/cluster.local.json`, set your Python path, queue/resources and optional configuration directories, then pass `--cluster-config configs/cluster.local.json` to either submission stage. Existing `HADOOP_CONF_DIR`/`YARN_CONF_DIR` are inherited. `--dry-run` prints the command without submitting. See [the portable cluster workflow](docs/CLUSTER_RUN.md#use-your-own-namenode-resourcemanager-and-workers).
 
-Each new run uses its own HDFS output path, application IDs, observed worker hosts and evidence directory. The importer discovers the run folder and reads application IDs from your scheduler records. Historical school results below remain separate from teammate reproductions.
+Each new run uses its own HDFS output path, application IDs, observed worker hosts and evidence directory. The importer discovers the run folder and reads application IDs from your scheduler records.The earlier supplied class run is summarized in `results/cluster/class-yarn-reported-summary.json`; the verified December 2 run is recorded in `results/cluster/class-yarn-v1/`. Hostnames in these records are observed YARN task-worker hosts, not NameNode or ResourceManager addresses.
 
 ## Proposal completion and cluster execution
 
-The class YARN preprocessing application `application_1790359980575_0002` finished with `SUCCEEDED`; the supplied terminal summary verifies 5,019,480 rows across 573 profiles and 23.6594 seconds of processing. The RF benchmark application `application_1790359980575_0003` also finished with `SUCCEEDED`. The transferred evidence independently verifies all 12 measurements and task-worker hosts `montgomery` and `phoenix`, with evidence status `passed`. Spark 4.1.1 and Python 3.13.5 were used; explicitly selecting the shared Python interpreter resolved the initial driver import failure.
+The local final study completed on macOS with Python 3.12.4 and Java 17.0.21.1. The pipeline produced the evaluation, scaling results, verification output, dashboard, and PDF and Word reports. The full-data and clean-source checks passed; 82 tests passed. This verifies the documented local workflow on this machine.
 
-| Buildings | Preparation median s | Training median s | Prediction median s |
-|---|---:|---:|---:|
-| 50 | 1.158 | 2.561 | 0.231 |
-| 150 | 1.608 | 3.730 | 0.253 |
-| 300 | 2.538 | 5.233 | 0.280 |
-| 573 | 3.740 | 8.632 | 0.323 |
+The class YARN workflow was also run and its transferred evidence was validated. Preprocessing succeeded as application `application_1788909150121_0001`, producing 5,019,480 hourly rows across 573 profiles. The RF benchmark succeeded as `application_1788909150121_0002`, with three repeats for cohorts of 50, 150, 300, and 573 buildings. The measurements and verification records are in [`results/cluster/class-yarn-v1/`](results/cluster/class-yarn-v1/).
 
-These medians were independently recalculated from the transferred repeat records. [Verified cluster results](results/cluster/class-yarn-v1/verification.json), [raw measurements](results/cluster/class-yarn-v1/measurements.csv) and [summary with IQR and ranges](results/cluster/class-yarn-v1/summary.csv) are retained. Source verification matches all 40 packaged source files to clean commit `da3e48c`. The fitted RF model, scheduler success records and submission logs are included in the separate class-cluster evidence archive. The dashboard and report expose these results as a separate cluster case.
+| Buildings | Processing median (s) | Training median (s) | Prediction median (s) |
+|---:|---:|---:|---:|
+| 50 | 1.122 | 2.657 | 0.245 |
+| 150 | 1.725 | 3.956 | 0.289 |
+| 300 | 2.682 | 5.761 | 0.316 |
+| 573 | 4.007 | 8.576 | 0.392 |
 
-The requested configuration was two executors with two cores and 2 GiB each, a 2 GiB driver, fixed allocation and default parallelism four. Independent physical topology, time-resolved allocation traces, an HDFS input checksum inventory and successful driver/executor logs were not supplied; YARN log aggregation was disabled. Distinct worker-task observations and successful scheduler status are retained. Different environments prevent treating local/cluster time ratios as controlled speedups. This distributed case is RF; TensorFlow training remains local CPU. [CLUSTER_RUN.md](docs/CLUSTER_RUN.md) documents the submission and evidence workflow.
+The YARN run used Spark 4.1.1, Python 3.13.5, and Java 17.0.20. Its source revision was `4d85e9db95ced88be0f14ca28cc1119a90bdb3b6`; the evidence validator checked 41 packaged source files against that revision. The observed task-worker hostnames were `santa-fe` and `springfield`. These are worker hosts, not the NameNode or ResourceManager.
 
-The context LSTM implements the proposed housing/weather/calendar inputs as an additional fitted variant. The original history-only variants retain their original labels and results. Batteries, detailed roofs and genetic algorithms remain stretch goals. More training seeds, hourly marginal emissions and new physical PV capacity runs are optional robustness extensions.
+An earlier supplied school run is recorded separately in [`results/cluster/class-yarn-reported-summary.json`](results/cluster/class-yarn-reported-summary.json). Its hostnames and measurements are historical results; they are not the Dec 2 run above.
+
+These runs do not provide a controlled local-versus-cluster speed comparison. The available scheduler evidence does not show a time-resolved resource-allocation trace, YARN log aggregation was disabled, and no HDFS content-checksum inventory was supplied. TensorFlow training remains local CPU work.
 
 ## Tests and definition of done
 

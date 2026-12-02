@@ -4,7 +4,7 @@ The local study and class-cluster execution are separate evidence. The job below
 
 ## Use your own NameNode ResourceManager and workers
 
-No school hostname, worker list, username, or application ID is required by the submission helper. Hadoop client configuration selects your NameNode (or HA nameservice) through `core-site.xml`/`hdfs-site.xml`; `yarn-site.xml` selects your ResourceManager. YARN schedules the job on your registered workers. Do not replace worker names in the benchmark source. Names in the recorded results below describe the historical school run only.
+No school hostname, worker list, username, or application ID is required by the submission helper. Hadoop client configuration selects your NameNode (or HA nameservice) through `core-site.xml`/`hdfs-site.xml`; `yarn-site.xml` selects your ResourceManager. YARN schedules the job on your registered workers. Do not replace worker names in the benchmark source. The recorded hostnames are observed YARN task-worker hosts; they are not NameNode or ResourceManager addresses.
 
 On your own SSH submission host, use your working class environment. If Hadoop/YARN commands already reach your cluster, keep that setup. Otherwise point `HADOOP_CONF_DIR` and/or `YARN_CONF_DIR` at your own client XML directory before running **both** HDFS commands and this helper. For example, replace the path in:
 
