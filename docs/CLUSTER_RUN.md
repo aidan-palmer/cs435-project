@@ -4,7 +4,7 @@ The local study and class-cluster execution are separate evidence. The job below
 
 ## Use your own NameNode ResourceManager and workers
 
-No school hostname, worker list, username, or application ID is required by the submission helper. Hadoop client configuration selects your NameNode (or HA nameservice) through `core-site.xml`/`hdfs-site.xml`; `yarn-site.xml` selects your ResourceManager. YARN schedules the job on your registered workers. Do not replace worker names in the benchmark source. Names in the recorded results below describe the historical school run only.
+No school hostname, worker list, username, or application ID is required by the submission helper. Hadoop client configuration selects your NameNode (or HA nameservice) through `core-site.xml`/`hdfs-site.xml`; `yarn-site.xml` selects your ResourceManager. YARN schedules the job on your registered workers. Do not replace worker names in the benchmark source. The recorded hostnames are observed YARN task-worker hosts; they are not NameNode or ResourceManager addresses.
 
 On your own SSH submission host, use your working class environment. If Hadoop/YARN commands already reach your cluster, keep that setup. Otherwise point `HADOOP_CONF_DIR` and/or `YARN_CONF_DIR` at your own client XML directory before running **both** HDFS commands and this helper. For example, replace the path in:
 
@@ -42,7 +42,11 @@ Define `SOLAR_HDFS_RUN` and build the bundle as shown below first. A dry run che
 
 ## Current execution status
 
-The supplied class terminal logs report successful preprocessing (`application_1790359980575_0002`) and RF benchmarking (`application_1790359980575_0003`). The benchmark summary reports 12 measurements and observed task hosts `montgomery` and `phoenix`. See `results/cluster/class-yarn-reported-summary.json`. The archive has now been transferred and independently checked: twelve standalone records, partition coverage, source ZIP hash and all 40 packaged source hashes agree with the clean committed revision. Verified results are in `results/cluster/class-yarn-v1/`; the dashboard/report include a separate cluster section. The commands below remain the reproduction workflow.
+The previously supplied class logs documented an earlier run: preprocessing `application_1790359980575_0002` and RF benchmarking `application_1790359980575_0003`, with 12 measurements and observed task hosts `montgomery` and `phoenix`. Its summary remains at `results/cluster/class-yarn-reported-summary.json`.
+
+The local end-to-end study, dashboard, and report completed on macOS with Python 3.12.4 and Java 17.0.21.1. A fresh YARN run completed on 2026-12-02: preprocessing succeeded as `application_1788909150121_0001`, producing 5,019,480 hourly rows across 573 profiles. RF benchmarking succeeded as `application_1788909150121_0002`, retaining 12 measurements from three repeats at 50, 150, 300, and 573 buildings. Task execution was observed on `santa-fe` and `springfield`. The run used source revision `4d85e9db95ced88be0f14ca28cc1119a90bdb3b6`, Spark 4.1.1, Python 3.13.5, and Java 17.0.20. The evidence validator verified 41 packaged source files against the committed revision. The current results are in `results/cluster/class-yarn-v1/`; the dashboard and report were rebuilt with them.
+
+Observed hostnames do not establish physical topology, and the scheduler records do not provide a time-resolved resource-allocation trace. YARN log aggregation was disabled, and no HDFS content-checksum inventory was supplied. This is not a controlled local-versus-cluster speedup comparison; TensorFlow training remains local CPU work.
 
 ## Clone and import on the SSH host
 

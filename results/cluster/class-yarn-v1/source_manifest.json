@@ -1,5 +1,5 @@
 {
-  "git_head": "da3e48c4ff710361fd4b6207bec67dfef8f7a218",
+  "git_head": "4d85e9db95ced88be0f14ca28cc1119a90bdb3b6",
   "worktree_changes": [],
   "source_files": [
     {
@@ -64,7 +64,7 @@
     },
     {
       "path": "scripts/final_dashboard_data.py",
-      "sha256": "3e422894de55019bcab39c1feca14d4acd2cdd61d0112cb578597b842a2e029d"
+      "sha256": "83d5530484fff3da3b59d67ddcbaab691a4d1b6fb264691a170e5cd0aa24198d"
     },
     {
       "path": "scripts/hourly_alignment.py",
@@ -73,6 +73,10 @@
     {
       "path": "scripts/housing_features.py",
       "sha256": "a74230c00cd8bcc463c9e5c1e72d7a252060303132c51b4a9a349604177b6008"
+    },
+    {
+      "path": "scripts/ingest_cluster_evidence.py",
+      "sha256": "37e7c5f32568afb54c2e01b84d55795481d331bc1781e34fbcc9a4336539c940"
     },
     {
       "path": "scripts/join_resstock_pvwatts.py",
@@ -120,7 +124,7 @@
     },
     {
       "path": "scripts/runtime_evidence.py",
-      "sha256": "27c4e4e761fe9a28919fa9b85b32a55bb5f3f25e5f27115c0d8696dfa802b9ab"
+      "sha256": "d006bb7c01fec171b25e21df068f02c923ce9076a1d6538367268de3e12bb1e2"
     },
     {
       "path": "scripts/seasonal_naive.py",
@@ -140,11 +144,11 @@
     },
     {
       "path": "scripts/study_results.py",
-      "sha256": "8e2201e0958c5087a5e975f5144c477efe3c32908748bd766dd7ace3a837e209"
+      "sha256": "0a182cb7f6c8562384e1ec2f6e6a3857ddfd88f5616e297dd69ea7ed29895fdd"
     },
     {
       "path": "scripts/submit_yarn.py",
-      "sha256": "fff35e290dafa54ebb19e1f416cd61669b996cc7ebf1f715a1e97f4dbb63df79"
+      "sha256": "ac0b4de1a5765346afaee6f80f3ccc47ea62c07a83ef67bc66307f8770eee0ce"
     },
     {
       "path": "scripts/summarize_forecasts.py",
@@ -163,5 +167,5 @@
       "sha256": "97abf2f2e69be304b7878da8c872431feaca0dfbc3cbf038b417b81f1544e537"
     }
   ],
-  "code_zip_sha256": "89ead2273795cc493fd87f009c20a4a4f803d61906e1a0957ad7356b893ce551"
+  "code_zip_sha256": "6c1a99f561a9ae8a3c86fd197f3006f8ef48fedfccdcc2a8dfa8fc0cf695217f"
 }
