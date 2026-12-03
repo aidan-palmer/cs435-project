@@ -36,6 +36,17 @@ class PreparationHelpersTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Duplicate'):
                 eligible_ids(path, {'A','B'})
 
+    def test_owner_occupied_eligibility(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'metadata.csv'
+            path.write_text('bldg_id,upgrade,in.geometry_building_type_acs,in.tenure\nA,0,Single-Family Detached,Owner\n'
+                            'B,0,Single-Family Detached,Renter\nC,0,20 to 49 Unit,Owner\n')
+            self.assertEqual(eligible_ids(path, {'A','B','C'}), {'A','B'})
+            self.assertEqual(eligible_ids(path, {'A','B','C'}, tenure='Owner'), {'A'})
+            path.write_text('bldg_id,upgrade,in.geometry_building_type_acs\nA,0,Single-Family Detached\n')
+            with self.assertRaisesRegex(ValueError, 'in.tenure'):
+                eligible_ids(path, {'A'}, tenure='Owner')
+
     def test_generated_files_are_accepted_by_allocator(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)/'inputs'

@@ -40,13 +40,15 @@ def windows(start, end, training_days=28):
     return start_utc - timedelta(days=training_days), start_utc, end_utc
 
 
-def eligible_ids(metadata, building_ids, building_type='Single-Family Detached'):
+def eligible_ids(metadata, building_ids, building_type='Single-Family Detached', tenure=None):
     selected, seen = set(), set()
     with Path(metadata).open(encoding='utf-8-sig', newline='') as source:
         rows = csv.DictReader(source)
         required = {'bldg_id', 'upgrade', 'in.geometry_building_type_acs'}
         if required - set(rows.fieldnames or []):
             raise ValueError('Metadata requires bldg_id, upgrade, and in.geometry_building_type_acs')
+        if tenure and 'in.tenure' not in rows.fieldnames:
+            raise ValueError('Owner-occupied eligibility requires in.tenure in the metadata')
         for row in rows:
             building = row['bldg_id']
             if building not in building_ids or row['upgrade'] != '0':
@@ -54,7 +56,7 @@ def eligible_ids(metadata, building_ids, building_type='Single-Family Detached')
             if building in seen:
                 raise ValueError('Duplicate baseline metadata for building ' + building)
             seen.add(building)
-            if row['in.geometry_building_type_acs'] == building_type:
+            if row['in.geometry_building_type_acs'] == building_type and (not tenure or row['in.tenure'] == tenure):
                 selected.add(building)
     if building_ids - seen:
         raise ValueError('Some input buildings have no baseline metadata; provide matching metadata or --all-buildings')
@@ -168,6 +170,7 @@ def main(argv=None):
     parser.add_argument('--pv-capacity-kw', default='4', help='Capacity represented by the input solar profile (default: project 4 kW)')
     parser.add_argument('--metadata', type=Path, default=DEFAULT_METADATA)
     parser.add_argument('--all-buildings', action='store_true', help='Include all modeled building types instead of detached homes only')
+    parser.add_argument('--owner-occupied', action='store_true', help='Limit detached-home eligibility to owner-occupied profiles (in.tenure)')
     parser.add_argument('--budgets-usd', nargs='+', help='Optionally run allocations after creating the files')
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--random-runs', type=int, default=100)
@@ -191,6 +194,8 @@ def main(argv=None):
         capacity = nonnegative_number(args.pv_capacity_kw, 'PV capacity')
         if not capacity:
             raise ValueError('PV capacity must be positive')
+        if args.all_buildings and args.owner_occupied:
+            raise ValueError('Choose either --all-buildings or --owner-occupied')
         if not args.all_buildings and not args.metadata.is_file():
             raise ValueError('Detached-home eligibility requires --metadata; use --all-buildings for an explicitly broader scenario')
     except ValueError as error:
@@ -201,7 +206,7 @@ def main(argv=None):
         scores = score_households(spark.read.parquet(args.joined), args.evaluation_start, args.evaluation_end,
                                   training_days=args.training_days, factor=float(factor))
         ids = {row['building_id'] for row in scores}
-        eligible = ids if args.all_buildings else eligible_ids(args.metadata, ids)
+        eligible = ids if args.all_buildings else eligible_ids(args.metadata, ids, tenure='Owner' if args.owner_occupied else None)
         if not eligible:
             raise ValueError('No households satisfy the eligibility filter')
         assumptions = {
@@ -216,7 +221,8 @@ def main(argv=None):
                             'building_count': len(scores), 'eligible_count': len(eligible),
                             'uniform_installation_cost_usd': dollars(cost),
                             'emissions_factor_kg_per_kwh': str(factor),
-                            'eligibility': 'all buildings' if args.all_buildings else 'Single-Family Detached',
+                            'eligibility': 'all buildings' if args.all_buildings else
+                                           'Owner-occupied Single-Family Detached' if args.owner_occupied else 'Single-Family Detached',
                             'method': 'Frozen pre-evaluation weekday/hour demand mean; no evaluation demand used in prediction'},
         }
         path = save_inputs(args.output, scores, cost, eligible, assumptions)
